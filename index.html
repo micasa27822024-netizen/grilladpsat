@@ -478,6 +478,39 @@
   .shortcut-list .key-row{display:inline-flex; flex:0 0 auto}
   .shortcut-tip{font-size:10.5px; color:var(--muted); line-height:1.5; margin:2px 0 0}
 
+  /* ---------- conexión Firebase ---------- */
+  .sync-pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:9px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); white-space:nowrap;
+  }
+  .sync-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:#b3ac9e}
+  .sync-pill[hidden]{display:none}
+  .sync-pill.ok{color:#4c6b3b}
+  .sync-pill.ok::before{background:#7fa35c}
+  .sync-pill.busy{color:#8a6b2b}
+  .sync-pill.busy::before{background:#d7a53e}
+  .sync-pill.error{color:#8a4333}
+  .sync-pill.error::before{background:#b36a56}
+  .auth-modal{max-width:460px}
+  .auth-lead{margin:0 0 12px; font-size:11.5px; line-height:1.55; color:var(--ink-2)}
+  .auth-form{display:grid; gap:10px}
+  .auth-field{display:grid; gap:4px; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .auth-field input, .auth-field textarea{
+    width:100%; border:1px solid #d5cec1; border-radius:8px; padding:9px 10px; font:inherit; font-size:12.5px;
+    font-weight:500; letter-spacing:0; text-transform:none; color:var(--ink); background:#fff;
+  }
+  .auth-field textarea{min-height:116px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:10.5px; line-height:1.45}
+  .auth-field input:focus, .auth-field textarea:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 2px rgba(242,236,79,.55)}
+  .auth-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:3px}
+  .auth-error{min-height:1.2em; margin:2px 0 0; font-size:11px; color:#a1442f}
+  .auth-note{font-size:10px; line-height:1.5; color:var(--muted); margin:9px 0 0}
+  .auth-session{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:11px 12px; border:1px solid #e1dbcf; border-radius:10px; background:#fbfaf7}
+  .auth-session b{font-size:11.5px; word-break:break-word}
+  .auth-session span{display:block; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
+  .auth-link{appearance:none; border:0; background:transparent; padding:0; color:var(--ink-2); font:inherit; font-size:10px; text-decoration:underline; cursor:pointer}
+  .auth-link:hover{color:var(--ink)}
+  .auth-config-toggle{margin-top:10px}
+
   @media (max-width:620px){
     .nav-range{font-size:10.5px; padding:0 4px; letter-spacing:.04em}
     .modal-body{padding:14px 14px}
@@ -563,6 +596,7 @@
     <button class="btn" id="printBtn" type="button">Imprimir</button>
     <button class="btn" id="exportBtn" type="button" aria-haspopup="dialog" title="Exportar como Excel, PDF o JSON">Exportar</button>
     <label class="btn" title="Abrir un Excel (.xlsx) exportado desde esta grilla">Importar<input type="file" id="importInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.json,application/json" hidden></label>
+    <button class="btn" id="authBtn" type="button" title="Ingresar o configurar la conexión con Firebase">Ingresar</button>
     <button class="btn ghost-danger" id="clearBtn" type="button">Limpiar mes</button>
   </div>
 </header>
@@ -579,6 +613,7 @@
   </div>
   <div class="tool-meta">
     <span id="editHint"></span>
+    <span class="sync-pill" id="syncStatus" hidden></span>
     <span class="saved" id="savedStatus">Guardado automático</span>
   </div>
 </section>
@@ -728,6 +763,62 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-head">
+      <h2 id="authTitle">Conexión con Firebase</h2>
+      <button type="button" class="modal-close" id="authClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="auth-lead" id="authLead"></p>
+
+      <section id="authConfigSection" hidden>
+        <label class="auth-field" for="authConfigText">Configuración de Firebase</label>
+        <textarea id="authConfigText" spelling="false" placeholder='const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "...",
+  projectId: "...",
+  appId: "..."
+};'></textarea>
+        <div class="auth-actions">
+          <button type="button" class="btn primary" id="authConfigSave">Usar configuración</button>
+          <button type="button" class="btn" id="authConfigDownload" hidden>Descargar HTML configurado</button>
+          <button type="button" class="btn" id="authBackLogin" hidden>Volver a ingresar</button>
+        </div>
+        <p class="auth-error" id="authConfigError"></p>
+        <p class="auth-note">Pegá el bloque que entrega Firebase al crear la app web. La clave de API es pública; la protección real está en las reglas de Firestore y en las cuentas de Authentication.</p>
+      </section>
+
+      <section id="authLoginSection" hidden>
+        <form class="auth-form" id="authLoginForm">
+          <label class="auth-field" for="authEmail">Correo
+            <input type="email" id="authEmail" autocomplete="username" placeholder="nombre@trabajo.com" required>
+          </label>
+          <label class="auth-field" for="authPassword">Contraseña
+            <input type="password" id="authPassword" autocomplete="current-password" required>
+          </label>
+          <p class="auth-error" id="authError"></p>
+          <div class="auth-actions">
+            <button type="submit" class="btn primary" id="authSubmit">Ingresar</button>
+          </div>
+        </form>
+        <p class="auth-note">Las cuentas se crean a mano en Firebase Authentication. No hay registro público.</p>
+        <div class="auth-actions auth-config-toggle">
+          <button type="button" class="auth-link" id="authShowConfig">Configurar conexión</button>
+        </div>
+      </section>
+
+      <section id="authSessionSection" hidden>
+        <div class="auth-session">
+          <div><span>Sesión iniciada</span><b id="authSessionEmail"></b></div>
+          <button type="button" class="btn" id="authLogout">Cerrar sesión</button>
+        </div>
+        <p class="auth-note">La grilla se guarda en Firestore y se comparte con las demás personas autorizadas.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ExcelJS (biblioteca incluida para leer y generar archivos .xlsx sin conexión) */
 /*! ExcelJS 19-10-2023 */
@@ -777,6 +868,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 </script>
 <script>
+/* FIREBASE_CONFIG_START */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+/* FIREBASE_CONFIG_END */
 const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-03-03","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-03-04","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-03-24","name":"Día Nacional de la Memoria por la Verdad y la Justicia","short":"Memoria","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-04-02","name":"Día del Veterano y de los Caídos en la Guerra de Malvinas","short":"Malvinas","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-04-17","name":"Jueves Santo","short":"Jueves Santo","label":"Día no laborable","kind":"nolab"},{"date":"2025-04-18","name":"Viernes Santo","short":"Viernes Santo","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-05-01","name":"Día del Trabajador","short":"Trabajador","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-05-02","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2025-05-25","name":"Día de la Revolución de Mayo","short":"Revolución de Mayo","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-06-16","name":"Paso a la Inmortalidad del General Don Martín Miguel de Güemes","short":"Güemes","label":"Feriado trasladable","kind":"feriado"},{"date":"2025-06-20","name":"Paso a la Inmortalidad del General Don Manuel Belgrano","short":"Belgrano","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-07-09","name":"Día de la Independencia","short":"Independencia","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-08-15","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2025-08-17","name":"Paso a la Inmortalidad del General Don José de San Martín","short":"San Martín","label":"Feriado trasladable","kind":"feriado"},{"date":"2025-10-12","name":"Día del Respeto a la Diversidad Cultural","short":"Diversidad Cultural","label":"Feriado trasladable","kind":"feriado"},{"date":"2025-11-21","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2025-11-24","name":"Día de la Soberanía Nacional","short":"Soberanía","label":"Feriado trasladable","kind":"feriado"},{"date":"2025-12-08","name":"Día de la Inmaculada Concepción de María","short":"Inmaculada","label":"Feriado inamovible","kind":"feriado"},{"date":"2025-12-25","name":"Navidad","short":"Navidad","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-01-01","name":"Año Nuevo","short":"Año Nuevo","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-02-16","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-02-17","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-03-23","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2026-03-24","name":"Día Nacional de la Memoria por la Verdad y la Justicia","short":"Memoria","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-04-02","name":"Día del Veterano y de los Caídos en la Guerra de Malvinas","short":"Malvinas","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-04-02","name":"Jueves Santo","short":"Jueves Santo","label":"Día no laborable","kind":"nolab"},{"date":"2026-04-03","name":"Viernes Santo","short":"Viernes Santo","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-05-01","name":"Día del Trabajador","short":"Trabajador","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-05-25","name":"Día de la Revolución de Mayo","short":"Revolución de Mayo","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-06-15","name":"Paso a la Inmortalidad del General Don Martín Miguel de Güemes","short":"Güemes","label":"Feriado trasladable","kind":"feriado"},{"date":"2026-06-20","name":"Paso a la Inmortalidad del General Don Manuel Belgrano","short":"Belgrano","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-07-09","name":"Día de la Independencia","short":"Independencia","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-07-10","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2026-08-17","name":"Paso a la Inmortalidad del General Don José de San Martín","short":"San Martín","label":"Feriado trasladable","kind":"feriado"},{"date":"2026-10-12","name":"Día del Respeto a la Diversidad Cultural","short":"Diversidad Cultural","label":"Feriado trasladable","kind":"feriado"},{"date":"2026-11-23","name":"Día de la Soberanía Nacional","short":"Soberanía","label":"Feriado trasladable","kind":"feriado"},{"date":"2026-12-07","name":"Día no laborable con fines turísticos","short":"Turístico","label":"Día no laborable turístico","kind":"nolab"},{"date":"2026-12-08","name":"Día de la Inmaculada Concepción de María","short":"Inmaculada","label":"Feriado inamovible","kind":"feriado"},{"date":"2026-12-25","name":"Navidad","short":"Navidad","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-01-01","name":"Año Nuevo","short":"Año Nuevo","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-02-08","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-02-09","name":"Carnaval","short":"Carnaval","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-03-24","name":"Día Nacional de la Memoria por la Verdad y la Justicia","short":"Memoria","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-03-25","name":"Jueves Santo","short":"Jueves Santo","label":"Día no laborable","kind":"nolab"},{"date":"2027-03-26","name":"Viernes Santo","short":"Viernes Santo","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-04-02","name":"Día del Veterano y de los Caídos en la Guerra de Malvinas","short":"Malvinas","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-05-01","name":"Día del Trabajador","short":"Trabajador","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-05-25","name":"Día de la Revolución de Mayo","short":"Revolución de Mayo","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-06-20","name":"Paso a la Inmortalidad del General Don Manuel Belgrano","short":"Belgrano","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-06-21","name":"Paso a la Inmortalidad del General Don Martín Miguel de Güemes","short":"Güemes","label":"Feriado trasladable","kind":"feriado"},{"date":"2027-07-09","name":"Día de la Independencia","short":"Independencia","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-08-16","name":"Paso a la Inmortalidad del General Don José de San Martín","short":"San Martín","label":"Feriado trasladable","kind":"feriado"},{"date":"2027-10-11","name":"Día del Respeto a la Diversidad Cultural","short":"Diversidad Cultural","label":"Feriado trasladable","kind":"feriado"},{"date":"2027-11-20","name":"Día de la Soberanía Nacional","short":"Soberanía","label":"Feriado trasladable","kind":"feriado"},{"date":"2027-12-08","name":"Día de la Inmaculada Concepción de María","short":"Inmaculada","label":"Feriado inamovible","kind":"feriado"},{"date":"2027-12-25","name":"Navidad","short":"Navidad","label":"Feriado inamovible","kind":"feriado"}];
 
 (function(){
@@ -844,6 +943,27 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const shortcutsBtn = $('#shortcutsBtn');
   const shortcutsModal = $('#shortcutsModal');
   const exportModal = $('#exportModal');
+  const authBtn = $('#authBtn');
+  const authModal = $('#authModal');
+  const authClose = $('#authClose');
+  const authLead = $('#authLead');
+  const authConfigSection = $('#authConfigSection');
+  const authConfigText = $('#authConfigText');
+  const authConfigSave = $('#authConfigSave');
+  const authConfigDownload = $('#authConfigDownload');
+  const authBackLogin = $('#authBackLogin');
+  const authConfigError = $('#authConfigError');
+  const authLoginSection = $('#authLoginSection');
+  const authLoginForm = $('#authLoginForm');
+  const authEmail = $('#authEmail');
+  const authPassword = $('#authPassword');
+  const authError = $('#authError');
+  const authSubmit = $('#authSubmit');
+  const authShowConfig = $('#authShowConfig');
+  const authSessionSection = $('#authSessionSection');
+  const authSessionEmail = $('#authSessionEmail');
+  const authLogout = $('#authLogout');
+  const syncStatus = $('#syncStatus');
 
   const CODE_KEYS = {
     '1':'H1', '2':'H2', '3':'H4', '4':'H5', '5':'M3',
@@ -1026,12 +1146,22 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let undoStack = [];
   let dateAnchor = null;
   let paintUndoPushed = false;
+  let fbConfig = null;
+  let fbSession = null;
+  let fbRemoteVersion = 0;
+  let fbRemoteTimer = null;
+  let fbRemoteSaving = false;
+  let fbRemoteDirty = false;
+  let fbPollTimer = null;
+  let fbAuthForce = false;
+  let fbConfigSource = 'none';
 
-  function saveNow(){
+  function saveNow(opts){
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
     savedStatus.textContent = 'Guardado';
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => { savedStatus.textContent = 'Guardado automático'; }, 1400);
+    if (!(opts && opts.skipRemote)) scheduleRemoteSave();
   }
   function scheduleSave(){
     clearTimeout(saveTimer);
@@ -1948,6 +2078,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function closeConfig(){
     cfgModal.hidden = true;
+    if (!exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden) return;
     document.body.classList.remove('modal-open');
   }
 
@@ -2685,7 +2816,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function closeExport(){
     exportModal.hidden = true;
-    if (configModalOpen() || !shortcutsModal.hidden) return;
+    if (configModalOpen() || !shortcutsModal.hidden || !authModal.hidden) return;
     document.body.classList.remove('modal-open');
   }
 
@@ -2700,7 +2831,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function closeShortcuts(){
     shortcutsModal.hidden = true;
-    if (configModalOpen() || !exportModal.hidden) return;
+    if (configModalOpen() || !exportModal.hidden || !authModal.hidden) return;
     document.body.classList.remove('modal-open');
   }
 
@@ -2823,6 +2954,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape'){
+      if (!authModal.hidden){ fbCloseAuth(); return; }
       if (!cfgModal.hidden){ closeConfig(); return; }
       if (!exportModal.hidden){ closeExport(); return; }
       if (!shortcutsModal.hidden){ closeShortcuts(); return; }
@@ -2831,7 +2963,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (activeCode !== null){ activeCode = null; updateBrushUI(); updateSelectionUI(); }
       return;
     }
-    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden) return;
+    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden) return;
     if (isTypingTarget(e.target)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
@@ -2868,9 +3000,601 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   });
 
+  /* ---------- Firebase: login y sincronización ---------- */
+  const FB_CONFIG_KEY = 'grilla-firebase-config-v1';
+  const FB_SESSION_KEY = 'grilla-firebase-session-v1';
+  const FB_POLL_MS = 15000;
+  let fbSynced = false;
+  let fbErrorNotified = '';
+
+  function fbErr(code, message){
+    const e = new Error(message || code || 'Error');
+    e.code = code || 'ERROR';
+    return e;
+  }
+
+  function fbAuthMessage(msg){
+    const s = String(msg || '');
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/i.test(s)) return 'Correo o contraseña incorrectos.';
+    if (/USER_DISABLED/i.test(s)) return 'La cuenta está deshabilitada.';
+    if (/TOO_MANY_ATTEMPTS/i.test(s)) return 'Demasiados intentos. Probá de nuevo en unos minutos.';
+    if (/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/i.test(s)) return 'Activá el ingreso con Correo/Contraseña en Firebase Authentication.';
+    if (/API_KEY_INVALID|API key not valid|API key expired/i.test(s)) return 'La configuración de Firebase no es válida (revisá apiKey y projectId).';
+    if (/PERMISSION_DENIED/i.test(s)) return 'La configuración de Firebase no permite este ingreso.';
+    if (/INVALID_EMAIL/i.test(s)) return 'El correo no tiene un formato válido.';
+    return 'No se pudo iniciar sesión. Revisá los datos e intentá de nuevo.';
+  }
+
+  function fbHttpError(status, bodyText){
+    let msg = '';
+    try { msg = (JSON.parse(bodyText) || {}).error || ''; } catch(e){}
+    if (status === 401 || /UNAUTHENTICATED/i.test(String(msg))) return fbErr('UNAUTH', 'Tu sesión venció. Ingresá de nuevo.');
+    if (status === 403 || /PERMISSION_DENIED/i.test(String(msg))) return fbErr('PERMISSION', 'Firestore rechazó la operación. Revisá las reglas de la base.');
+    if (status === 404) return fbErr('NOT_FOUND', 'No se encontró la base de Firestore.');
+    return fbErr('HTTP_' + status, 'No se pudo sincronizar con Firestore.');
+  }
+
+  function fbLoadConfig(){
+    fbConfig = null;
+    fbConfigSource = 'none';
+    const emb = (typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG) ? FIREBASE_CONFIG : {};
+    if (String(emb.apiKey || '').trim() && String(emb.projectId || '').trim()){
+      fbConfig = {
+        apiKey: String(emb.apiKey).trim(),
+        authDomain: String(emb.authDomain || (String(emb.projectId).trim() + '.firebaseapp.com')).trim(),
+        projectId: String(emb.projectId).trim(),
+        appId: String(emb.appId || '').trim()
+      };
+      fbConfigSource = 'embedded';
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(FB_CONFIG_KEY);
+      if (raw){
+        const c = JSON.parse(raw);
+        if (c && c.apiKey && c.projectId){
+          fbConfig = c;
+          fbConfigSource = 'local';
+        }
+      }
+    } catch(e){}
+  }
+
+  function fbLoadSession(){
+    try {
+      const raw = localStorage.getItem(FB_SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (s && s.refreshToken && s.email) return s;
+    } catch(e){}
+    return null;
+  }
+  function fbSaveSession(){
+    try { if (fbSession) localStorage.setItem(FB_SESSION_KEY, JSON.stringify(fbSession)); } catch(e){}
+  }
+
+  function fbDocUrl(){
+    return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(fbConfig.projectId) +
+      '/databases/(default)/documents/grillas/principal';
+  }
+
+  function fbSetSync(kind, text){
+    if (!fbConfig){ syncStatus.hidden = true; return; }
+    syncStatus.hidden = false;
+    syncStatus.classList.remove('ok', 'busy', 'error');
+    if (kind) syncStatus.classList.add(kind);
+    syncStatus.textContent = text || '';
+  }
+
+  function fbUpdateAuthButton(){
+    if (fbConfig && fbSession && fbSession.email){
+      const name = fbSession.email.split('@')[0];
+      authBtn.textContent = name.length > 16 ? name.slice(0, 15) + '…' : name;
+      authBtn.title = 'Sesión de ' + fbSession.email;
+    } else {
+      authBtn.textContent = 'Ingresar';
+      authBtn.title = 'Ingresar o configurar la conexión con Firebase';
+    }
+  }
+
+  function fbParseConfig(text){
+    let body = String(text || '').trim();
+    const a = body.indexOf('{'), b = body.lastIndexOf('}');
+    if (a < 0 || b < a) throw new Error('Pegá el bloque firebaseConfig { ... } completo.');
+    body = body.slice(a + 1, b);
+    body = body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    let obj;
+    try { obj = JSON.parse('{' + body + '}'); }
+    catch(e1){
+      try { obj = (new Function('return ({' + body + '});'))(); }
+      catch(e2){ throw new Error('No pude leer la configuración. Copiá el bloque firebaseConfig tal como lo da Firebase.'); }
+    }
+    if (!obj || typeof obj !== 'object') throw new Error('La configuración no es válida.');
+    const clean = {
+      apiKey: String(obj.apiKey || '').trim(),
+      authDomain: String(obj.authDomain || '').trim(),
+      projectId: String(obj.projectId || '').trim(),
+      appId: String(obj.appId || '').trim()
+    };
+    if (!clean.apiKey || !clean.projectId) throw new Error('Faltan apiKey o projectId en la configuración.');
+    if (!clean.authDomain) clean.authDomain = clean.projectId + '.firebaseapp.com';
+    return clean;
+  }
+
+  function fbRenderAuthView(view){
+    authConfigSection.hidden = view !== 'config';
+    authLoginSection.hidden = view !== 'login';
+    authSessionSection.hidden = view !== 'session';
+    authClose.hidden = fbAuthForce;
+    authShowConfig.hidden = fbConfigSource === 'embedded';
+    authShowConfig.textContent = fbConfig ? 'Cambiar configuración' : 'Configurar conexión';
+    authConfigDownload.hidden = !(fbConfig && fbConfigSource === 'local');
+    authBackLogin.hidden = !fbConfig;
+    authError.textContent = '';
+    authConfigError.textContent = '';
+    if (view === 'config'){
+      authLead.textContent = 'Pegá la configuración de tu proyecto de Firebase para activar el ingreso y la sincronización. Mientras tanto la grilla funciona en este navegador.';
+      authConfigText.value = (fbConfig && fbConfigSource === 'local') ? JSON.stringify(fbConfig, null, 2) : '';
+    } else if (view === 'login'){
+      authLead.textContent = fbConfig
+        ? 'Ingresá con la cuenta que te crearon en Firebase. La grilla se comparte con las demás personas autorizadas.'
+        : 'Ingresá con tu cuenta para sincronizar la grilla.';
+    } else {
+      authLead.textContent = 'Tu sesión está activa. La grilla se guarda en Firestore y se comparte con las demás personas autorizadas.';
+      authSessionEmail.textContent = (fbSession && fbSession.email) || '';
+    }
+  }
+
+  function fbOpenAuth(view, force){
+    if (typeof force === 'boolean') fbAuthForce = force;
+    if (!popover.hidden) closePopover();
+    if (!cfgModal.hidden) closeConfig();
+    if (!exportModal.hidden) closeExport();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    fbRenderAuthView(view);
+    authModal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (view === 'login') setTimeout(() => { try { authEmail.focus(); } catch(e){} }, 30);
+  }
+
+  function fbCloseAuth(){
+    if (fbAuthForce) return;
+    authModal.hidden = true;
+    if (cfgModal.hidden && exportModal.hidden && shortcutsModal.hidden) document.body.classList.remove('modal-open');
+  }
+
+  function fbApplyRemoteState(parsed, version){
+    if (selectionMode) resetSelectionMode();
+    if (!popover.hidden) closePopover();
+    activeCode = null;
+    state = parsed;
+    fbRemoteVersion = Number(version) || 0;
+    fbRemoteDirty = false;
+    fbSynced = true;
+    saveNow({ skipRemote: true });
+    updateBrushUI();
+    updateSelectionUI();
+    render();
+  }
+
+  async function fbEnsureToken(force){
+    if (!fbSession || !fbSession.refreshToken) throw fbErr('SESSION_EXPIRED', 'Tu sesión venció. Ingresá de nuevo.');
+    if (!force && fbSession.idToken && fbSession.expiresAt && fbSession.expiresAt > Date.now() + 120000) return fbSession.idToken;
+    let r;
+    try {
+      r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(fbConfig.apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: fbSession.refreshToken })
+      });
+    } catch(e){ throw fbErr('NETWORK', 'No hay conexión con internet.'); }
+    let j = {};
+    try { j = await r.json(); } catch(e){}
+    if (!r.ok || !j.id_token){
+      if (j && j.error && /INVALID_REFRESH_TOKEN|USER_DISABLED|TOKEN_EXPIRED|USER_NOT_FOUND/i.test(String(j.error.message || j.error)))
+        throw fbErr('SESSION_EXPIRED', 'Tu sesión venció. Ingresá de nuevo.');
+      if (r.status === 400 || r.status === 401) throw fbErr('SESSION_EXPIRED', 'Tu sesión venció. Ingresá de nuevo.');
+      throw fbErr('NETWORK', 'No se pudo renovar la sesión.');
+    }
+    fbSession.idToken = j.id_token;
+    if (j.refresh_token) fbSession.refreshToken = j.refresh_token;
+    fbSession.expiresAt = Date.now() + Number(j.expires_in || 3600) * 1000;
+    if (j.user_id) fbSession.localId = j.user_id;
+    fbSaveSession();
+    return fbSession.idToken;
+  }
+
+  async function fbAuthFetch(url, opts, forceRefresh){
+    const token = await fbEnsureToken(!!forceRefresh);
+    const options = Object.assign({}, opts || {});
+    options.headers = Object.assign({}, options.headers || {}, { Authorization: 'Bearer ' + token });
+    let r;
+    try { r = await fetch(url, options); }
+    catch(e){ throw fbErr('NETWORK', 'No hay conexión con internet.'); }
+    if (r.status === 401 && !forceRefresh){
+      return fbAuthFetch(url, opts, true);
+    }
+    if (r.status === 401) throw fbErr('SESSION_EXPIRED', 'Tu sesión venció. Ingresá de nuevo.');
+    return r;
+  }
+
+  async function fbGetDoc(){
+    const r = await fbAuthFetch(fbDocUrl(), { method: 'GET', headers: {} }, false);
+    if (r.status === 404) return { exists: false };
+    if (!r.ok){
+      const txt = await r.text().catch(() => '');
+      throw fbHttpError(r.status, txt);
+    }
+    const j = await r.json();
+    const f = j.fields || {};
+    return {
+      exists: true,
+      payload: (f.payload && typeof f.payload.stringValue === 'string') ? f.payload.stringValue : '',
+      version: parseInt((f.version && f.version.integerValue) || '0', 10) || 0,
+      actualizado: (f.actualizado && f.actualizado.timestampValue) || '',
+      actualizadoPor: (f.actualizadoPor && f.actualizadoPor.stringValue) || ''
+    };
+  }
+
+  function fbPayloadJson(){
+    return JSON.stringify(Object.assign({ version: 3 }, state));
+  }
+
+  async function fbPushRemote(){
+    if (!fbConfig || !fbSession) return;
+    if (fbRemoteSaving){ fbRemoteDirty = true; return; }
+    if (!fbSynced){
+      try {
+        await fbEnsureInitialSync();
+      } catch(err){
+        fbHandleSyncError(err);
+        if (fbConfig && fbSession && err.code !== 'SESSION_EXPIRED' && err.code !== 'UNAUTH'){
+          clearTimeout(fbRemoteTimer);
+          fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, 6000);
+        }
+        return;
+      }
+      if (!fbRemoteDirty || !fbSession || !fbConfig) return;
+    }
+    fbRemoteSaving = true;
+    fbSetSync('busy', 'Guardando…');
+    let attempt = 0;
+    try {
+      while (attempt < 2){
+        try {
+          const version = fbRemoteVersion + 1;
+          const body = {
+            fields: {
+              payload: { stringValue: fbPayloadJson() },
+              actualizado: { timestampValue: new Date().toISOString() },
+              actualizadoPor: { stringValue: fbSession.email || '' },
+              version: { integerValue: String(version) }
+            }
+          };
+          const url = fbDocUrl() +
+            '?updateMask.fieldPaths=payload&updateMask.fieldPaths=actualizado&updateMask.fieldPaths=actualizadoPor&updateMask.fieldPaths=version';
+          const r = await fbAuthFetch(url, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          }, attempt > 0);
+          if (r.status === 401 && attempt === 0){ attempt++; continue; }
+          if (!r.ok){
+            const txt = await r.text().catch(() => '');
+            throw fbHttpError(r.status, txt);
+          }
+          fbRemoteVersion = version;
+          fbRemoteDirty = false;
+          fbSynced = true;
+          fbErrorNotified = '';
+          fbSetSync('ok', 'Sincronizado');
+          break;
+        } catch(err){
+          if (attempt === 0 && (err.code === 'UNAUTH' || err.code === 'SESSION_EXPIRED')){ attempt++; continue; }
+          throw err;
+        }
+      }
+    } catch(err){
+      if (err.code === 'SESSION_EXPIRED' || err.code === 'UNAUTH'){
+        fbForceLogin('Tu sesión venció. Ingresá de nuevo.');
+        return;
+      }
+      fbRemoteDirty = true;
+      if (err.code === 'NETWORK') fbSetSync('error', 'Sin conexión');
+      else fbSetSync('error', 'Error al guardar');
+      if (err.message && fbErrorNotified !== err.message){
+        fbErrorNotified = err.message;
+        toast(err.message);
+      }
+      clearTimeout(fbRemoteTimer);
+      fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, err.code === 'NETWORK' ? 6000 : 15000);
+    } finally {
+      fbRemoteSaving = false;
+      if (fbRemoteDirty && fbConfig && fbSession && !fbRemoteTimer){
+        fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, 1200);
+      }
+    }
+  }
+
+  function scheduleRemoteSave(){
+    if (!fbConfig || !fbSession) return;
+    fbRemoteDirty = true;
+    fbSetSync('busy', 'Guardando…');
+    clearTimeout(fbRemoteTimer);
+    fbRemoteTimer = null;
+    fbRemoteTimer = setTimeout(() => {
+      fbRemoteTimer = null;
+      if (fbRemoteDirty) fbPushRemote();
+    }, 1000);
+  }
+
+  async function fbEnsureInitialSync(){
+    if (fbSynced) return;
+    fbSetSync('busy', 'Conectando…');
+    const doc = await fbGetDoc();
+    if (doc.exists && doc.payload){
+      let parsed = null;
+      try { parsed = normalize(JSON.parse(doc.payload)); } catch(e){}
+      if (parsed){
+        fbApplyRemoteState(parsed, doc.version);
+        fbErrorNotified = '';
+        fbSetSync('ok', 'Sincronizado');
+        return;
+      }
+    }
+    fbRemoteVersion = doc.exists ? (doc.version || 0) : 0;
+    fbSynced = true;
+    fbRemoteDirty = true;
+    await fbPushRemote();
+  }
+
+  function fbStartPolling(){
+    clearInterval(fbPollTimer);
+    fbPollTimer = setInterval(fbPollOnce, FB_POLL_MS);
+  }
+
+  async function fbPollOnce(){
+    if (!fbConfig || !fbSession || fbRemoteSaving || document.hidden) return;
+    try {
+      if (!fbSynced){
+        await fbEnsureInitialSync();
+        return;
+      }
+      if (fbRemoteDirty) return;
+      const doc = await fbGetDoc();
+      if (doc.exists && doc.version > fbRemoteVersion){
+        let parsed = null;
+        try { parsed = normalize(JSON.parse(doc.payload)); } catch(e){}
+        if (parsed){
+          fbApplyRemoteState(parsed, doc.version);
+          fbSetSync('ok', 'Actualizado desde la nube');
+        }
+      }
+    } catch(err){
+      if (err.code === 'SESSION_EXPIRED' || err.code === 'UNAUTH'){
+        fbForceLogin('Tu sesión venció. Ingresá de nuevo.');
+      }
+    }
+  }
+
+  function fbHandleSyncError(err){
+    if (!err) return;
+    if (err.code === 'SESSION_EXPIRED' || err.code === 'UNAUTH'){
+      fbForceLogin('Tu sesión venció. Ingresá de nuevo.');
+      return;
+    }
+    if (err.code === 'NETWORK'){
+      fbSetSync('error', 'Sin conexión');
+      return;
+    }
+    fbSetSync('error', 'Error de sincronización');
+    if (err.message && fbErrorNotified !== err.message){
+      fbErrorNotified = err.message;
+      toast(err.message);
+    }
+  }
+
+  function fbForceLogin(message){
+    clearTimeout(fbRemoteTimer);
+    clearInterval(fbPollTimer);
+    fbRemoteTimer = null;
+    fbPollTimer = null;
+    fbSession = null;
+    try { localStorage.removeItem(FB_SESSION_KEY); } catch(e){}
+    fbSynced = false;
+    fbRemoteVersion = 0;
+    fbRemoteDirty = false;
+    fbRemoteSaving = false;
+    fbAuthForce = true;
+    fbUpdateAuthButton();
+    fbSetSync('busy', 'Iniciar sesión');
+    fbOpenAuth('login', true);
+    authError.textContent = message || 'Ingresá con tu cuenta para continuar.';
+  }
+
+  function fbLogout(){
+    clearTimeout(fbRemoteTimer);
+    clearInterval(fbPollTimer);
+    fbRemoteTimer = null;
+    fbPollTimer = null;
+    fbSession = null;
+    try { localStorage.removeItem(FB_SESSION_KEY); } catch(e){}
+    fbSynced = false;
+    fbRemoteVersion = 0;
+    fbRemoteDirty = false;
+    fbRemoteSaving = false;
+    fbErrorNotified = '';
+    fbUpdateAuthButton();
+    if (fbConfig){
+      fbSetSync('busy', 'Iniciar sesión');
+      fbOpenAuth('login', true);
+      authError.textContent = 'Sesión cerrada. Ingresá con tu cuenta para continuar.';
+      toast('Sesión cerrada');
+    } else {
+      authModal.hidden = true;
+    }
+  }
+
+  async function fbLogin(email, password){
+    let r;
+    try {
+      r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(fbConfig.apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+      });
+    } catch(e){ throw fbErr('NETWORK', 'No hay conexión con internet.'); }
+    let j = {};
+    try { j = await r.json(); } catch(e){}
+    if (!r.ok || !j.idToken){
+      const raw = (j && j.error && j.error.message) || '';
+      if (/API key not valid|API_KEY_INVALID/i.test(raw)) throw fbErr('CONFIG', fbAuthMessage(raw));
+      if (!raw && r.status >= 500) throw fbErr('NETWORK', 'El servicio de Firebase no respondió. Probá de nuevo.');
+      throw fbErr('LOGIN', fbAuthMessage(raw));
+    }
+    fbSession = {
+      idToken: j.idToken,
+      refreshToken: j.refreshToken,
+      email: j.email || email,
+      localId: j.localId || j.userId || '',
+      expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000
+    };
+    fbSaveSession();
+    fbSynced = false;
+    fbRemoteVersion = 0;
+    fbRemoteDirty = false;
+    fbRemoteSaving = false;
+    fbErrorNotified = '';
+    fbAuthForce = false;
+    authPassword.value = '';
+    fbUpdateAuthButton();
+    fbCloseAuth();
+    toast('Sesión iniciada');
+    await fbStartSession();
+  }
+
+  async function fbStartSession(){
+    fbSetSync('busy', 'Conectando…');
+    try {
+      await fbEnsureToken();
+    } catch(err){
+      if (err.code === 'NETWORK'){
+        fbSetSync('error', 'Sin conexión');
+        fbStartPolling();
+        return;
+      }
+      fbForceLogin('Tu sesión venció. Ingresá de nuevo.');
+      return;
+    }
+    try {
+      await fbEnsureInitialSync();
+      fbSetSync('ok', 'Sincronizado');
+    } catch(err){
+      fbHandleSyncError(err);
+    }
+    fbStartPolling();
+  }
+
+  function fbSaveConfigFromText(){
+    authConfigError.textContent = '';
+    try {
+      const cfg = fbParseConfig(authConfigText.value);
+      try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg)); } catch(e){}
+      clearTimeout(fbRemoteTimer);
+      clearInterval(fbPollTimer);
+      fbRemoteTimer = null;
+      fbPollTimer = null;
+      try { localStorage.removeItem(FB_SESSION_KEY); } catch(e){}
+      fbConfig = cfg;
+      fbConfigSource = 'local';
+      fbSession = null;
+      fbSynced = false;
+      fbRemoteVersion = 0;
+      fbRemoteDirty = false;
+      fbRemoteSaving = false;
+      fbAuthForce = true;
+      fbUpdateAuthButton();
+      fbSetSync('busy', 'Iniciar sesión');
+      authConfigText.value = JSON.stringify(cfg, null, 2);
+      authConfigDownload.hidden = false;
+      toast('Conexión guardada');
+      fbOpenAuth('login', true);
+      authError.textContent = 'Ingresá con la cuenta creada en Firebase Authentication.';
+    } catch(err){
+      authConfigError.textContent = err.message || 'No se pudo leer la configuración.';
+    }
+  }
+
+  function fbDownloadConfiguredHtml(){
+    if (!fbConfig || fbConfigSource !== 'local') return;
+    const startMark = '/* FIREBASE_CONFIG_START */';
+    const endMark = '/* FIREBASE_CONFIG_END */';
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const i = html.indexOf(startMark);
+    const j = html.indexOf(endMark);
+    if (i < 0 || j < i){ toast('No se pudo preparar la descarga'); return; }
+    const block = startMark + '\nconst FIREBASE_CONFIG = ' + JSON.stringify(fbConfig, null, 2) + ';\n' + endMark;
+    const out = html.slice(0, i) + block + html.slice(j + endMark.length);
+    downloadBlob(new Blob([out], { type: 'text/html;charset=utf-8' }), 'Grilla_Turnos_Argentina_Firebase.html');
+    toast('HTML configurado descargado');
+  }
+
+  function fbInit(){
+    fbLoadConfig();
+    fbSession = fbLoadSession();
+    syncStatus.hidden = !fbConfig;
+    fbUpdateAuthButton();
+    if (!fbConfig){
+      fbSetSync(null, '');
+      return;
+    }
+    if (fbSession && fbSession.refreshToken && fbSession.email){
+      fbSetSync('busy', 'Conectando…');
+      fbStartSession();
+    } else {
+      fbSession = null;
+      fbAuthForce = true;
+      fbSetSync('busy', 'Iniciar sesión');
+      fbOpenAuth('login', true);
+      authError.textContent = 'Ingresá con tu cuenta para usar la grilla.';
+    }
+  }
+
+  authBtn.addEventListener('click', () => {
+    if (!fbConfig){ fbAuthForce = false; fbOpenAuth('config', false); return; }
+    if (fbSession && fbSession.email){ fbOpenAuth('session', false); return; }
+    fbOpenAuth('login', true);
+  });
+  authClose.addEventListener('click', fbCloseAuth);
+  authModal.addEventListener('pointerdown', (e) => { if (e.target === authModal) fbCloseAuth(); });
+  authShowConfig.addEventListener('click', () => fbOpenAuth('config', fbAuthForce));
+  authConfigSave.addEventListener('click', fbSaveConfigFromText);
+  authConfigDownload.addEventListener('click', fbDownloadConfiguredHtml);
+  authBackLogin.addEventListener('click', () => fbOpenAuth('login', fbAuthForce));
+  authLogout.addEventListener('click', fbLogout);
+  authLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!fbConfig){ fbOpenAuth('config', fbAuthForce); return; }
+    const email = authEmail.value.trim();
+    const pass = authPassword.value;
+    if (!email || !pass){ authError.textContent = 'Completá correo y contraseña.'; return; }
+    authError.textContent = '';
+    authSubmit.disabled = true;
+    authSubmit.textContent = 'Ingresando…';
+    try {
+      await fbLogin(email, pass);
+    } catch(err){
+      authError.textContent = err.message || 'No se pudo iniciar sesión.';
+    } finally {
+      authSubmit.disabled = false;
+      authSubmit.textContent = 'Ingresar';
+    }
+  });
+
   /* ---------- inicio ---------- */
   buildSelectionCodes();
   render();
+  fbInit();
 })();
 </script>
 </body>
