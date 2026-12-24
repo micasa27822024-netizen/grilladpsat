@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grilla de turnos · Argentina</title>
+<title>Grilla de turnos DPSAT · Argentina</title>
 <style>
   :root{
     --bg:#f2efe8;
@@ -430,12 +430,26 @@
   .chip-btn:hover{border-color:var(--ink); color:var(--ink); background:#fffbe5}
   .cfg-hint{font-size:10px; color:var(--muted)}
   .cfg-error{min-height:1.2em; margin:7px 0 0; font-size:11px; color:#a1442f}
+  .cfg-codes-wrap{border:1px solid #e1dbcf; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 1px 0 rgba(43,42,40,.04)}
   .cfg-codes{width:100%; border-collapse:collapse; font-size:11.5px}
-  .cfg-codes th{font-size:8.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:left; padding:4px 6px; border-bottom:1px solid #e4ded3; white-space:nowrap}
+  .cfg-codes th{font-size:8.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:left; padding:9px 10px; background:#f7f4ec; border-bottom:1px solid #e1dbcf; white-space:nowrap}
+  .cfg-codes th:first-child, .cfg-codes td:first-child{padding-left:13px}
+  .cfg-codes th:last-child, .cfg-codes td:last-child{padding-right:13px}
   .cfg-codes th.num{text-align:right}
-  .cfg-codes td{padding:4px 6px; border-bottom:1px solid #f0ebe2}
+  .cfg-codes td{padding:8px 10px; border-bottom:1px solid #f0ebe2; vertical-align:middle}
+  .cfg-codes tbody tr:last-child td{border-bottom:0}
+  .cfg-codes tbody tr:hover{background:#fffdf4}
   .cfg-codes td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .cfg-codes td[data-preview]{color:var(--ink-2); font-weight:600}
+  .cfg-codes td[data-preview="total"]{color:var(--ink); font-weight:800}
   .cfg-code{display:inline-block; min-width:32px; text-align:center; padding:3px 6px; border-radius:6px; border:1px solid #dfd98b; background:#fffbe0; font-weight:700; font-size:11px}
+  .cfg-code-cell{display:flex; align-items:center; gap:3px}
+  .cfg-code-input{width:52px; border:1px solid #dfd98b; border-radius:7px; padding:5px 4px; background:#fffbe0; color:var(--ink); font:inherit; font-size:11.5px; font-weight:800; text-align:center; text-transform:uppercase}
+  .cfg-code-input:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 2px rgba(242,236,79,.55); background:#fff}
+  .cfg-code-remove{border:0; background:transparent; color:#a1442f; font-size:16px; line-height:1; cursor:pointer; padding:2px 4px; border-radius:5px}
+  .cfg-code-remove:hover{background:#f6dfd7}
+  .cfg-code-remove:disabled{opacity:.25; cursor:default; background:transparent}
+  .cfg-add-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:8px}
   .cfg-codes input[type="time"]{width:96px}
   .cfg-night{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; font-size:11px; color:var(--ink-2)}
   .cfg-night label{font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
@@ -459,6 +473,7 @@
   }
   .export-option[data-format="xlsx"] .export-icon{background:#e5f3e8; border-color:#bdd8c2; color:#245f34}
   .export-option[data-format="pdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
+  .export-option[data-format="hours"] .export-icon{background:#e8eef8; border-color:#b9cbe4; color:#2c4f78; font-size:9.5px}
   .export-option[data-format="json"] .export-icon{background:#f5f1e7; color:#5d574e}
   .export-name{font-size:12px; font-weight:700; letter-spacing:.02em; align-self:end}
   .export-desc{font-size:10.5px; line-height:1.4; color:var(--muted); align-self:start; margin-top:2px}
@@ -532,10 +547,13 @@
     .cfg-range input[type="date"]{width:100%; min-width:0}
     .cfg-range label{flex:1 1 120px}
     .cfg-span{padding-bottom:0}
+    .cfg-codes-wrap{border:0; border-radius:0; overflow:visible; background:transparent; box-shadow:none}
     .cfg-codes, .cfg-codes tbody{display:block; width:100%}
     .cfg-codes thead{display:none}
-    .cfg-codes tr{display:grid; grid-template-columns:38px minmax(0,1fr) minmax(0,1fr); gap:6px 8px; padding:9px 0; border-bottom:1px solid #e8e2d7}
-    .cfg-codes td{padding:0; border:0; min-width:0}
+    .cfg-codes tr{display:grid; grid-template-columns:76px minmax(0,1fr) minmax(0,1fr); gap:7px 8px; padding:11px 2px; border-bottom:1px solid #e8e2d7; border-radius:0}
+    .cfg-codes tbody tr:last-child{border-bottom:0}
+    .cfg-codes tbody tr:hover{background:transparent}
+    .cfg-codes td, .cfg-codes td:first-child, .cfg-codes td:last-child{padding:0; border:0; min-width:0}
     .cfg-codes td:nth-child(1){grid-column:1; grid-row:1; align-self:center}
     .cfg-codes td:nth-child(2){grid-column:2; grid-row:1}
     .cfg-codes td:nth-child(3){grid-column:3; grid-row:1}
@@ -592,7 +610,7 @@
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">▦</span>
     <div class="brand-text">
-      <strong>Grilla de turnos</strong>
+      <strong>Grilla de turnos DPSAT</strong>
       <span>Calendario real · Feriados de Argentina</span>
     </div>
   </div>
@@ -680,11 +698,17 @@
       </section>
       <section class="cfg-section">
         <h3>Horas por código</h3>
-        <p class="cfg-help">Cargá el inicio y el fin de cada guardia. Si cruza la medianoche, poné el horario tal cual (por ejemplo 19:00 a 07:00). M, N, F, 0 y VAC no suman horas.</p>
-        <table class="cfg-codes">
-          <thead><tr><th>Código</th><th>Inicio</th><th>Fin</th><th class="num">Total</th><th class="num">Diurnas</th><th class="num">Nocturnas</th></tr></thead>
-          <tbody id="cfgCodeRows"></tbody>
-        </table>
+        <p class="cfg-help">Cambiá la letra o los horarios de cada código, o agregá uno nuevo. Si un turno cruza la medianoche, poné el horario tal cual (por ejemplo 19:00 a 07:00). M, N, F, 0 y VAC no suman horas.</p>
+        <div class="cfg-codes-wrap">
+          <table class="cfg-codes">
+            <thead><tr><th>Código</th><th>Inicio</th><th>Fin</th><th class="num">Total</th><th class="num">Diurnas</th><th class="num">Nocturnas</th></tr></thead>
+            <tbody id="cfgCodeRows"></tbody>
+          </table>
+        </div>
+        <div class="cfg-add-row">
+          <button type="button" class="chip-btn" id="cfgAddCode">+ Agregar código</button>
+          <span class="cfg-hint">La letra puede tener hasta 4 caracteres. No se pueden repetir ni usar M, N, F, 0 o VAC.</span>
+        </div>
         <div class="cfg-night">
           <label for="cfgNightStart">Horario nocturno</label>
           <input type="time" id="cfgNightStart" step="60"> a
@@ -718,6 +742,11 @@
           <span class="export-name">PDF · A4 horizontal</span>
           <span class="export-desc">Solo la grilla, lista para imprimir o enviar. Sin el resumen de horas.</span>
         </button>
+        <button type="button" class="export-option" data-format="hours" id="exportHours">
+          <span class="export-icon">HORAS</span>
+          <span class="export-name">Horas de los empleados (.xlsx)</span>
+          <span class="export-desc">Resumen de horas diurnas, nocturnas y totales por persona, con el detalle día por día.</span>
+        </button>
         <button type="button" class="export-option" data-format="json" id="exportJson">
           <span class="export-icon">JSON</span>
           <span class="export-name">JSON · Respaldo</span>
@@ -741,19 +770,7 @@
       <p class="shortcut-lead">Con una tecla elegís el pincel. Si tenés celdas seleccionadas, el código se aplica directo a toda la selección.</p>
       <section class="shortcut-section">
         <h3>Códigos con una tecla</h3>
-        <div class="key-grid">
-          <div class="key-row"><kbd>1</kbd><b>H1</b> 06 a 15 hs</div>
-          <div class="key-row"><kbd>2</kbd><b>H2</b> 07 a 19 hs</div>
-          <div class="key-row"><kbd>3</kbd><b>H4</b> 08 a 18 hs</div>
-          <div class="key-row"><kbd>4</kbd><b>H5</b> 19 a 07 hs</div>
-          <div class="key-row"><kbd>5</kbd><b>M3</b> 08 a 19 hs</div>
-          <div class="key-row"><kbd>6</kbd><b>M</b> Turno día</div>
-          <div class="key-row"><kbd>7</kbd><b>N</b> Turno noche</div>
-          <div class="key-row"><kbd>8</kbd><b>F</b> Franco</div>
-          <div class="key-row"><kbd>9</kbd><b>0</b> Sin servicio</div>
-          <div class="key-row"><kbd>V</kbd><b>VAC</b> Vacaciones</div>
-          <div class="key-row"><kbd>B</kbd> Borrador</div>
-        </div>
+        <div class="key-grid" id="shortcutKeyGrid"></div>
       </section>
       <section class="shortcut-section">
         <h3>Accesos rápidos</h3>
@@ -899,20 +916,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const MONTH_SHORT = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
   const WEEKDAYS = ['LU','MA','MI','JU','VI','SA','DO'];
-  const CODES = [
-    {code:'H1', name:'06 a 15 hs'},
-    {code:'H2', name:'07 a 19 hs'},
-    {code:'H4', name:'08 a 18 hs'},
-    {code:'H5', name:'19 a 07 hs'},
-    {code:'M3', name:'08 a 19 hs'},
+  const STATIC_CODES = [
     {code:'M', name:'Turno día'},
     {code:'N', name:'Turno noche'},
     {code:'F', name:'Franco'},
     {code:'0', name:'Sin servicio'},
     {code:'VAC', name:'Vacaciones'}
   ];
-  const TIME_CODES = ['H1','H2','H4','H5','M3'];
-  const REQUIRED_TIME_CODES = ['H1','H2','H4','H5','M3'];
   const DEFAULT_CODE_TIMES = {
     H1:{start:'06:00', end:'15:00'},
     H2:{start:'07:00', end:'19:00'},
@@ -920,6 +930,25 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     H5:{start:'19:00', end:'07:00'},
     M3:{start:'08:00', end:'19:00'}
   };
+  const RESERVED_TIME_CODES = ['M','N','F','0','VAC'];
+  function cleanCode(s){
+    return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  }
+  function isValidTimeCode(code){
+    return /^(?=.*[A-Z])[A-Z0-9]{1,4}$/.test(code) && !RESERVED_TIME_CODES.includes(code);
+  }
+  function hasTimeCodeIn(map, code){
+    return !!(map && Object.prototype.hasOwnProperty.call(map, code));
+  }
+  function timeCodes(){
+    return state && state.codeTimes ? Object.keys(state.codeTimes) : Object.keys(DEFAULT_CODE_TIMES);
+  }
+  function isTimeCode(code){
+    return hasTimeCodeIn(state && state.codeTimes, code);
+  }
+  function codeList(){
+    return timeCodes().map(code => ({ code, name: codeName(code) })).concat(STATIC_CODES);
+  }
   const DEFAULT_NIGHT = { start:'21:00', end:'06:00' };
   const RANGE_LIMITS = { min:'2024-12-01', max:'2027-12-31', maxDays:62 };
   const DEFAULT_NAMES = ['Peluso Sebastián','Gil Ricardo','Olivera Juan','Lapietra Ariel','Mancinelli Ezequiel','Frías Lautaro','García Eduardo'];
@@ -979,11 +1008,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const authLogout = $('#authLogout');
   const syncStatus = $('#syncStatus');
 
-  const CODE_KEYS = {
-    '1':'H1', '2':'H2', '3':'H4', '4':'H5', '5':'M3',
-    '6':'M', '7':'N', '8':'F', '9':'0', 'v':'VAC', 'V':'VAC',
-    'm':'M', 'n':'N', 'f':'F'
-  };
+  function codeKeys(){
+    const keys = {
+      '6':'M', '7':'N', '8':'F', '9':'0', 'v':'VAC', 'V':'VAC',
+      'm':'M', 'n':'N', 'f':'F'
+    };
+    timeCodes().slice(0, 5).forEach((code, i) => { keys[String(i + 1)] = code; });
+    return keys;
+  }
 
   const HOL_BY_DATE = {};
   for (const h of HOLIDAYS){ (HOL_BY_DATE[h.date] || (HOL_BY_DATE[h.date] = [])).push(h); }
@@ -998,7 +1030,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function validTime(t){ return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
   function isCodeAllowed(row, code){
     if (!code) return true;
-    if (TIME_CODES.includes(code)) return row === 'c';
+    if (isTimeCode(code)) return row === 'c';
     if (code === 'M' || code === 'N') return row === 't';
     return true;
   }
@@ -1098,15 +1130,17 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       }
     }
     if (obj.codeTimes && typeof obj.codeTimes === 'object'){
-      for (const code of Object.keys(st.codeTimes)){
-        const src = obj.codeTimes[code];
+      const cleanTimes = {};
+      for (const rawCode of Object.keys(obj.codeTimes)){
+        const code = cleanCode(rawCode);
+        if (!isValidTimeCode(code) || cleanTimes[code]) continue;
+        const src = obj.codeTimes[rawCode];
         if (!src || typeof src !== 'object') continue;
-        if (typeof src.start === 'string' && (src.start === '' || validTime(src.start))) st.codeTimes[code].start = src.start;
-        if (typeof src.end === 'string' && (src.end === '' || validTime(src.end))) st.codeTimes[code].end = src.end;
-        if (REQUIRED_TIME_CODES.includes(code) && (!validTime(st.codeTimes[code].start) || !validTime(st.codeTimes[code].end))){
-          st.codeTimes[code] = { ...DEFAULT_CODE_TIMES[code] };
+        if (validTime(src.start) && validTime(src.end) && src.start !== src.end){
+          cleanTimes[code] = { start: src.start, end: src.end };
         }
       }
+      if (Object.keys(cleanTimes).length) st.codeTimes = cleanTimes;
     }
     obj.employees.forEach((e, i) => {
       if (!e || typeof e !== 'object') return;
@@ -1123,7 +1157,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
           if (typeof rec.t === 'string' && rec.t) r.t = rec.t;
           if (typeof rec.c === 'string' && rec.c) r.c = rec.c;
           // compatibilidad: los códigos horarios van en la fila Código y M/N en la fila Turno
-          if (r.t && TIME_CODES.includes(r.t)){
+          if (r.t && hasTimeCodeIn(st.codeTimes, r.t)){
             if (!r.c) r.c = r.t;
             delete r.t;
           }
@@ -1318,13 +1352,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function codeName(code){
     const t = state.codeTimes && state.codeTimes[code];
     if (t && t.start && t.end) return `${fmtTimeShort(t.start)} a ${fmtTimeShort(t.end)} hs`;
-    const def = CODES.find(c => c.code === code);
+    const def = STATIC_CODES.find(c => c.code === code);
     return def ? def.name : '';
   }
 
   function makeStatsMap(){
     const map = {};
-    for (const code of Object.keys(DEFAULT_CODE_TIMES)){
+    for (const code of timeCodes()){
       const t = state.codeTimes && state.codeTimes[code];
       map[code] = (t && t.start && t.end) ? calcShift(t.start, t.end, state.nightStart, state.nightEnd) : null;
     }
@@ -1428,7 +1462,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       body = `<tr><td class="empty" colspan="${days.length + 1}">No hay personas en la grilla.${canEdit ? ' Agregá una con el botón de abajo.' : ''}</td></tr>`;
     }
 
-    const aria = `Grilla de turnos del ${formatDmy(days[0].iso)} al ${formatDmy(days[days.length-1].iso)}`;
+    const aria = `Grilla de turnos DPSAT del ${formatDmy(days[0].iso)} al ${formatDmy(days[days.length-1].iso)}`;
     return `<div class="month-band">${bandInnerHTML()}</div>` +
       `<table class="grid" role="grid" aria-label="${aria}">${cols}` +
       `<thead>${wdRow}${dateRow}</thead><tbody>${body}</tbody></table>` +
@@ -1499,23 +1533,32 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
     clearBtn.textContent = isRange ? 'Limpiar período' : 'Limpiar mes';
     document.title = isRange && state.range
-      ? `Grilla de turnos · ${formatDmy(state.range.from)} al ${formatDmy(state.range.to)}`
-      : `Grilla de turnos · ${MONTH_NAMES[state.month-1]} ${state.year}`;
+      ? `Grilla de turnos DPSAT · ${formatDmy(state.range.from)} al ${formatDmy(state.range.to)}`
+      : `Grilla de turnos DPSAT · ${MONTH_NAMES[state.month-1]} ${state.year}`;
+  }
+
+  function hoursSummaryFor(cal){
+    const map = makeStatsMap();
+    const rows = state.employees.map(emp => {
+      let day = 0, night = 0, total = 0;
+      const detail = [];
+      for (const d of cal.days){
+        const rec = emp.days[d.iso];
+        if (!rec || !rec.c) continue;
+        const st = map[rec.c];
+        if (!st) continue;
+        const t = state.codeTimes[rec.c] || { start:'', end:'' };
+        day += st.day; night += st.night; total += st.total;
+        detail.push({ date: d.iso, code: rec.c, start: t.start, end: t.end, day: st.day, night: st.night, total: st.total });
+      }
+      return { name: emp.name, day, night, total, detail };
+    });
+    const totals = rows.reduce((a, r) => ({ day: a.day + r.day, night: a.night + r.night, total: a.total + r.total }), { day: 0, night: 0, total: 0 });
+    return { rows, totals };
   }
 
   function renderHours(cal){
-    const dates = new Set(cal.days.map(d => d.iso));
-    const rows = state.employees.map(emp => {
-      let day = 0, night = 0, total = 0;
-      for (const [iso, rec] of Object.entries(emp.days)){
-        if (!dates.has(iso)) continue;
-        const code = rec.c ? rec.c : (rec.t || '');
-        const st = statMap[code];
-        if (st){ day += st.day; night += st.night; total += st.total; }
-      }
-      return { name: emp.name, day, night, total };
-    });
-    const totals = rows.reduce((a, r) => ({ day: a.day + r.day, night: a.night + r.night, total: a.total + r.total }), { day: 0, night: 0, total: 0 });
+    const { rows, totals } = hoursSummaryFor(cal);
     const cellNum = (mins) => `<td class="num${mins ? '' : ' zero'}">${fmtHours(mins)}</td>`;
     hoursPanel.innerHTML = `<div class="hours-panel">` +
       `<div class="hours-intro"><span class="hours-title">Horas del período</span>` +
@@ -1553,14 +1596,15 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   /* ---------- pinceles ---------- */
   function codeKey(code){
-    const hit = Object.keys(CODE_KEYS).find(k => CODE_KEYS[k] === code && k !== k.toLowerCase());
+    const keys = codeKeys();
+    const hit = Object.keys(keys).find(k => keys[k] === code && k !== k.toLowerCase());
     if (hit) return hit;
-    const any = Object.keys(CODE_KEYS).find(k => CODE_KEYS[k] === code);
+    const any = Object.keys(keys).find(k => keys[k] === code);
     return any ? any.toUpperCase() : '';
   }
 
   function buildBrushes(){
-    brushList.innerHTML = CODES.map(c =>
+    brushList.innerHTML = codeList().map(c =>
       `<button type="button" class="brush" data-code="${esc(c.code)}" title="${esc(c.code + ' · ' + codeName(c.code) + (codeKey(c.code) ? ' · tecla ' + codeKey(c.code) : ''))}">${esc(c.code)}</button>`
     ).join('') + '<button type="button" class="brush eraser" data-role="eraser" title="Borrar el contenido de las celdas · tecla B">Borrar</button>';
   }
@@ -1588,7 +1632,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       editHint.textContent = 'Elegí un pincel para pintar, o hacé clic en una celda para abrir el menú. Con Shift + clic seleccionás varias.';
     } else if (activeCode === ''){
       editHint.textContent = 'Borrador activo: hacé clic o arrastrá sobre las celdas.';
-    } else if (TIME_CODES.includes(activeCode)){
+    } else if (isTimeCode(activeCode)){
       editHint.textContent = `Pincel ${activeCode}: hacé clic o arrastrá sobre la fila Código (la de abajo).`;
     } else if (activeCode === 'M' || activeCode === 'N'){
       editHint.textContent = `Pincel ${activeCode} (${codeName(activeCode)}): hacé clic o arrastrá sobre la fila Turno (la de arriba).`;
@@ -1631,7 +1675,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function buildSelectionCodes(){
-    selCodes.innerHTML = CODES.map(c =>
+    selCodes.innerHTML = codeList().map(c =>
       `<button type="button" class="sel-code" data-code="${esc(c.code)}" title="${esc(c.code + ' · ' + codeName(c.code) + (codeKey(c.code) ? ' · tecla ' + codeKey(c.code) : ''))}">${esc(c.code)}</button>`
     ).join('') + '<button type="button" class="sel-code eraser" data-clear="1" title="Quitar códigos (en la fila Turno vuelve al valor por defecto) · tecla B">Borrar</button>';
   }
@@ -1680,7 +1724,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       targets.push(p);
     }
     if (!targets.length){
-      if (code && TIME_CODES.includes(code)) toast('Los códigos horarios van en la fila Código (la de abajo).');
+      if (code && isTimeCode(code)) toast('Los códigos horarios van en la fila Código (la de abajo).');
       else if (code === 'M' || code === 'N') toast('M y N van en la fila Turno (la de arriba).');
       else toast('No hay celdas para aplicar.');
       return;
@@ -1916,7 +1960,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const d = dateFromIso(t.date);
     const wd = WEEKDAYS[(d.getDay() + 6) % 7];
     const title = (t.row === 't' ? 'Turno' : 'Código') + ' · ' + wd + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth()+1);
-    const allowed = CODES.filter(c => isCodeAllowed(t.row, c.code));
+    const allowed = codeList().filter(c => isCodeAllowed(t.row, c.code));
     const clearLabel = t.row === 't' ? 'Volver al turno base' : 'Borrar celda';
     popover.innerHTML = `<div class="pop-title">${esc(title)}</div><div class="pop-grid">` +
       allowed.map(c => `<button type="button" class="pop-btn" data-code="${esc(c.code)}" title="${esc(codeName(c.code))}">${esc(c.code)}</button>`).join('') +
@@ -2066,28 +2110,39 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     spanEl.textContent = n + (n === 1 ? ' día' : ' días') + ' en la grilla (máx. ' + RANGE_LIMITS.maxDays + ')';
   }
 
-  function readDraftTimes(){
-    const times = {};
-    cfgModal.querySelectorAll('.cfg-time').forEach(inp => {
-      const code = inp.dataset.code;
-      if (!times[code]) times[code] = { start:'', end:'' };
-      times[code][inp.dataset.part] = inp.value;
+  function cfgCodeRowHTML(code, t){
+    return '<tr data-orig="' + esc(code) + '">' +
+      '<td><div class="cfg-code-cell"><input type="text" class="cfg-code-input" maxlength="4" value="' + esc(code) + '" aria-label="Código" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="cfg-code-remove" title="Quitar código" aria-label="Quitar ' + esc(code) + '">×</button></div></td>' +
+      '<td><input type="time" step="60" class="cfg-time" data-part="start" value="' + esc(t.start) + '" aria-label="Inicio ' + esc(code) + '"></td>' +
+      '<td><input type="time" step="60" class="cfg-time" data-part="end" value="' + esc(t.end) + '" aria-label="Fin ' + esc(code) + '"></td>' +
+      '<td class="num" data-preview="total">—</td><td class="num" data-preview="day">—</td><td class="num" data-preview="night">—</td></tr>';
+  }
+
+  function readDraftRows(){
+    return Array.from(cfgModal.querySelectorAll('#cfgCodeRows tr')).map(tr => {
+      const codeInput = tr.querySelector('.cfg-code-input');
+      const startInput = tr.querySelector('.cfg-time[data-part="start"]');
+      const endInput = tr.querySelector('.cfg-time[data-part="end"]');
+      return {
+        orig: tr.dataset.orig || '',
+        code: cleanCode(codeInput ? codeInput.value : ''),
+        start: startInput ? startInput.value : '',
+        end: endInput ? endInput.value : ''
+      };
     });
-    return times;
   }
 
   function refreshCodePreview(){
-    const times = readDraftTimes();
     const ns = $('#cfgNightStart').value, ne = $('#cfgNightEnd').value;
-    for (const code of TIME_CODES){
-      const row = cfgModal.querySelector('#cfgCodeRows tr[data-code="' + code + '"]');
-      if (!row) continue;
-      const t = times[code];
-      const st = (t && t.start && t.end) ? calcShift(t.start, t.end, ns, ne) : null;
+    cfgModal.querySelectorAll('#cfgCodeRows tr').forEach(row => {
+      const start = row.querySelector('.cfg-time[data-part="start"]');
+      const end = row.querySelector('.cfg-time[data-part="end"]');
+      const st = (start && end && start.value && end.value && start.value !== end.value)
+        ? calcShift(start.value, end.value, ns, ne) : null;
       row.querySelector('[data-preview="total"]').textContent = st ? fmtHours(st.total) : '—';
       row.querySelector('[data-preview="day"]').textContent = st ? fmtHours(st.day) : '—';
       row.querySelector('[data-preview="night"]').textContent = st ? fmtHours(st.night) : '—';
-    }
+    });
   }
 
   function monthDefaultRange(){
@@ -2103,12 +2158,9 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const r = (state.periodMode === 'range' && state.range) ? state.range : monthDefaultRange();
     cfgFrom.value = r.from;
     cfgTo.value = r.to;
-    $('#cfgCodeRows').innerHTML = TIME_CODES.map(code => {
+    $('#cfgCodeRows').innerHTML = timeCodes().map(code => {
       const t = (state.codeTimes && state.codeTimes[code]) || { start:'', end:'' };
-      return '<tr data-code="' + code + '"><td><span class="cfg-code">' + code + '</span></td>' +
-        '<td><input type="time" step="60" class="cfg-time" data-code="' + code + '" data-part="start" value="' + esc(t.start) + '" aria-label="Inicio ' + code + '"></td>' +
-        '<td><input type="time" step="60" class="cfg-time" data-code="' + code + '" data-part="end" value="' + esc(t.end) + '" aria-label="Fin ' + code + '"></td>' +
-        '<td class="num" data-preview="total">—</td><td class="num" data-preview="day">—</td><td class="num" data-preview="night">—</td></tr>';
+      return cfgCodeRowHTML(code, t);
     }).join('');
     $('#cfgNightStart').value = state.nightStart;
     $('#cfgNightEnd').value = state.nightEnd;
@@ -2127,17 +2179,20 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function applyConfig(){
     cfgError.textContent = '';
-    const times = readDraftTimes();
-    for (const code of TIME_CODES){
-      const t = times[code] || { start:'', end:'' };
-      if (REQUIRED_TIME_CODES.includes(code)){
-        if (!t.start || !t.end){ cfgError.textContent = 'Completá el inicio y el fin de ' + code + '.'; return; }
-      } else if ((t.start && !t.end) || (!t.start && t.end)){
-        cfgError.textContent = 'Completá inicio y fin de ' + code + ', o dejá ambos vacíos.'; return;
+    const rows = readDraftRows();
+    if (!rows.length){ cfgError.textContent = 'Agregá al menos un código horario.'; return; }
+    const seen = new Set();
+    for (const row of rows){
+      if (!row.code){ cfgError.textContent = 'Completá la letra de todos los códigos.'; return; }
+      if (!isValidTimeCode(row.code)){
+        cfgError.textContent = 'El código "' + row.code + '" no es válido. Usá hasta 4 letras o números, y no uses M, N, F, 0 ni VAC.';
+        return;
       }
-      if (t.start && t.end && t.start === t.end){
-        cfgError.textContent = 'El inicio y el fin de ' + code + ' no pueden ser iguales.'; return;
-      }
+      if (seen.has(row.code)){ cfgError.textContent = 'El código ' + row.code + ' está repetido.'; return; }
+      seen.add(row.code);
+      if (!row.start || !row.end){ cfgError.textContent = 'Completá el inicio y el fin de ' + row.code + '.'; return; }
+      if (!validTime(row.start) || !validTime(row.end)){ cfgError.textContent = 'Revisá los horarios de ' + row.code + '.'; return; }
+      if (row.start === row.end){ cfgError.textContent = 'El inicio y el fin de ' + row.code + ' no pueden ser iguales.'; return; }
     }
     const ns = $('#cfgNightStart').value, ne = $('#cfgNightEnd').value;
     if (!ns || !ne){ cfgError.textContent = 'Completá el horario nocturno.'; return; }
@@ -2152,7 +2207,43 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (span < 1 || span > RANGE_LIMITS.maxDays){ cfgError.textContent = 'El rango admite hasta ' + RANGE_LIMITS.maxDays + ' días (elegiste ' + span + ').'; return; }
       newRange = { from: f, to: t };
     }
+
+    const oldCodes = Object.keys(state.codeTimes || {});
+    const newCodes = new Set(rows.map(r => r.code));
+    const oldToNew = {};
+    const keptOrig = new Set();
+    rows.forEach(r => {
+      if (!r.orig) return;
+      keptOrig.add(r.orig);
+      if (r.orig !== r.code) oldToNew[r.orig] = r.code;
+    });
+    const removedSet = new Set(oldCodes.filter(c => !keptOrig.has(c) && !newCodes.has(c)));
+    if (removedSet.size){
+      const used = new Set();
+      state.employees.forEach(emp => {
+        Object.values(emp.days).forEach(rec => { if (rec && rec.c && removedSet.has(rec.c)) used.add(rec.c); });
+      });
+      if (used.size && !confirm('Hay celdas con el código ' + Array.from(used).join(', ') + '. Si lo quitás, esas celdas se van a borrar. ¿Continuar?')) return;
+    }
+
+    const times = {};
+    rows.forEach(r => { times[r.code] = { start: r.start, end: r.end }; });
     pushUndo();
+    if (Object.keys(oldToNew).length || removedSet.size){
+      state.employees.forEach(emp => {
+        Object.keys(emp.days).forEach(date => {
+          const rec = emp.days[date];
+          if (!rec) return;
+          if (rec.c && removedSet.has(rec.c)) delete rec.c;
+          else if (rec.c && oldToNew[rec.c]) rec.c = oldToNew[rec.c];
+          if (!rec.t && !rec.c) delete emp.days[date];
+        });
+      });
+    }
+    if (activeCode && activeCode !== ''){
+      if (oldToNew[activeCode]) activeCode = oldToNew[activeCode];
+      else if (!times[activeCode]) activeCode = null;
+    }
     state.codeTimes = times;
     state.nightStart = ns;
     state.nightEnd = ne;
@@ -2197,7 +2288,44 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   cfgTo.addEventListener('input', () => { updateCfgSpan(); cfgError.textContent = ''; });
   $('#cfgNightStart').addEventListener('input', refreshCodePreview);
   $('#cfgNightEnd').addEventListener('input', refreshCodePreview);
-  $('#cfgCodeRows').addEventListener('input', refreshCodePreview);
+  $('#cfgCodeRows').addEventListener('input', (e) => {
+    if (e.target.classList.contains('cfg-code-input')){
+      const pos = e.target.selectionStart;
+      e.target.value = cleanCode(e.target.value);
+      try { e.target.setSelectionRange(pos, pos); } catch(err){}
+    }
+    refreshCodePreview();
+    cfgError.textContent = '';
+  });
+  $('#cfgCodeRows').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cfg-code-remove');
+    if (!btn) return;
+    const row = btn.closest('tr');
+    if (cfgModal.querySelectorAll('#cfgCodeRows tr').length <= 1){
+      cfgError.textContent = 'Tiene que quedar al menos un código horario.';
+      return;
+    }
+    if (row) row.remove();
+    refreshCodePreview();
+    cfgError.textContent = '';
+  });
+  $('#cfgAddCode').addEventListener('click', () => {
+    const used = new Set(readDraftRows().map(r => r.code));
+    let n = 1;
+    while (n < 1000 && used.has('H' + n)) n++;
+    const code = n < 1000 ? 'H' + n : '';
+    if (!code) return;
+    const tbody = $('#cfgCodeRows');
+    tbody.insertAdjacentHTML('beforeend', cfgCodeRowHTML(code, { start:'08:00', end:'18:00' }));
+    const tr = tbody.lastElementChild;
+    if (tr){
+      tr.dataset.orig = '';
+      const input = tr.querySelector('.cfg-code-input');
+      if (input){ input.focus(); input.select(); }
+    }
+    refreshCodePreview();
+    cfgError.textContent = '';
+  });
   $('#cfgApply').addEventListener('click', applyConfig);
 
   /* ---------- exportar / importar ---------- */
@@ -2222,11 +2350,192 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     toast('JSON exportado');
   }
 
+  async function buildHoursExcelBuffer(){
+    if (!window.ExcelJS) throw new Error('exceljs');
+    const cal = currentCalendar();
+    const { rows, totals } = hoursSummaryFor(cal);
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Grilla de turnos DPSAT';
+    wb.created = new Date();
+
+    const DARK = 'FF2B2A28', LIGHT = 'FFF7F4EC', YELLOW = 'FFFFFBE0', WHITE = 'FFFFFFFF', MUTED = 'FF8A8377';
+    const titleFont = { name: 'Arial', size: 14, bold: true, color: { argb: WHITE } };
+    const headFont = { name: 'Arial', size: 9, bold: true, color: { argb: DARK } };
+    const bodyFont = { name: 'Arial', size: 10, color: { argb: DARK } };
+    const boldFont = { name: 'Arial', size: 10, bold: true, color: { argb: DARK } };
+    const smallFont = { name: 'Arial', size: 9, italic: true, color: { argb: MUTED } };
+    const hoursNum = (mins) => Math.round((mins / 60) * 100) / 100;
+    const box = borderBox('thin');
+    const periodText = 'Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso);
+    const nightText = 'Horario nocturno: ' + state.nightStart + ' a ' + state.nightEnd + ' · Solo suman los códigos horarios configurados.';
+
+    // Hoja resumen
+    const ws = wb.addWorksheet('Horas', {
+      views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
+      pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } }
+    });
+    const totalCols = 4;
+    ws.mergeCells(1, 1, 1, totalCols);
+    const title = ws.getCell(1, 1);
+    title.value = 'HORAS DE LOS EMPLEADOS';
+    title.font = titleFont;
+    title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } };
+    title.alignment = { horizontal: 'center', vertical: 'middle' };
+    ws.getRow(1).height = 32;
+
+    ws.mergeCells(2, 1, 2, totalCols);
+    const pcell = ws.getCell(2, 1);
+    pcell.value = periodText;
+    pcell.font = smallFont;
+    pcell.alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getRow(2).height = 18;
+
+    ws.mergeCells(3, 1, 3, totalCols);
+    const ncell = ws.getCell(3, 1);
+    ncell.value = nightText;
+    ncell.font = smallFont;
+    ncell.alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getRow(3).height = 18;
+
+    const headers = ['Empleado', 'Diurnas', 'Nocturnas', 'Total'];
+    headers.forEach((text, i) => {
+      const cell = ws.getCell(5, i + 1);
+      cell.value = text;
+      cell.font = headFont;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      cell.alignment = { horizontal: i === 0 ? 'left' : 'right', vertical: 'middle' };
+      cell.border = box;
+    });
+    ws.getRow(5).height = 22;
+
+    let r = 6;
+    rows.forEach((row) => {
+      const nameCell = ws.getCell(r, 1);
+      nameCell.value = row.name;
+      nameCell.font = bodyFont;
+      nameCell.alignment = { horizontal: 'left', vertical: 'middle' };
+      nameCell.border = box;
+      [row.day, row.night, row.total].forEach((mins, i) => {
+        const cell = ws.getCell(r, i + 2);
+        cell.value = hoursNum(mins);
+        cell.numFmt = '0.00" h"';
+        cell.font = bodyFont;
+        cell.alignment = { horizontal: 'right', vertical: 'middle' };
+        cell.border = box;
+      });
+      ws.getRow(r).height = 20;
+      r++;
+    });
+
+    const totalRow = r;
+    const totalLabel = ws.getCell(totalRow, 1);
+    totalLabel.value = 'Total equipo';
+    totalLabel.font = boldFont;
+    totalLabel.border = box;
+    totalLabel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+    [totals.day, totals.night, totals.total].forEach((mins, i) => {
+      const cell = ws.getCell(totalRow, i + 2);
+      cell.value = hoursNum(mins);
+      cell.numFmt = '0.00" h"';
+      cell.font = boldFont;
+      cell.alignment = { horizontal: 'right', vertical: 'middle' };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      cell.border = box;
+    });
+    ws.getRow(totalRow).height = 22;
+    ws.getColumn(1).width = 30;
+    for (let c = 2; c <= totalCols; c++) ws.getColumn(c).width = 14;
+
+    // Hoja detalle día por día
+    const wd = wb.addWorksheet('Detalle', {
+      views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
+      pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.45, header: 0.2, footer: 0.2 } }
+    });
+    const dcols = 8;
+    wd.mergeCells(1, 1, 1, dcols);
+    const dtitle = wd.getCell(1, 1);
+    dtitle.value = 'DETALLE DE HORAS POR DÍA';
+    dtitle.font = titleFont;
+    dtitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } };
+    dtitle.alignment = { horizontal: 'center', vertical: 'middle' };
+    wd.getRow(1).height = 30;
+    wd.mergeCells(2, 1, 2, dcols);
+    const dp = wd.getCell(2, 1);
+    dp.value = periodText + ' · ' + state.nightStart + ' a ' + state.nightEnd + ' nocturno';
+    dp.font = smallFont;
+    dp.alignment = { horizontal: 'left', vertical: 'middle' };
+
+    const dheaders = ['Fecha', 'Empleado', 'Código', 'Inicio', 'Fin', 'Total', 'Diurnas', 'Nocturnas'];
+    dheaders.forEach((text, i) => {
+      const cell = wd.getCell(4, i + 1);
+      cell.value = text;
+      cell.font = headFont;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      cell.alignment = { horizontal: i >= 5 ? 'right' : 'left', vertical: 'middle' };
+      cell.border = box;
+    });
+    wd.getRow(4).height = 22;
+
+    const details = [];
+    const byDate = new Map();
+    cal.days.forEach(d => { byDate.set(d.iso, []); });
+    rows.forEach(row => row.detail.forEach(x => {
+      if (byDate.has(x.date)) byDate.get(x.date).push({ name: row.name, ...x });
+    }));
+    cal.days.forEach(d => byDate.get(d.iso).forEach(x => details.push(x)));
+
+    let dr = 5;
+    details.forEach((x) => {
+      const vals = [formatDmy(x.date), x.name, x.code, x.start, x.end, hoursNum(x.total), hoursNum(x.day), hoursNum(x.night)];
+      vals.forEach((val, i) => {
+        const cell = wd.getCell(dr, i + 1);
+        cell.value = val;
+        cell.font = bodyFont;
+        cell.alignment = { horizontal: i >= 5 ? 'right' : 'left', vertical: 'middle' };
+        cell.border = box;
+        if (i === 2) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: YELLOW } };
+        if (i >= 5) cell.numFmt = '0.00" h"';
+      });
+      dr++;
+    });
+    if (!details.length){
+      wd.mergeCells(dr, 1, dr, dcols);
+      const empty = wd.getCell(dr, 1);
+      empty.value = 'No hay horas cargadas en este período.';
+      empty.font = smallFont;
+      empty.alignment = { horizontal: 'left', vertical: 'middle' };
+    }
+    wd.getColumn(1).width = 12;
+    wd.getColumn(2).width = 28;
+    wd.getColumn(3).width = 10;
+    wd.getColumn(4).width = 10;
+    wd.getColumn(5).width = 10;
+    wd.getColumn(6).width = 12;
+    wd.getColumn(7).width = 12;
+    wd.getColumn(8).width = 12;
+
+    return await wb.xlsx.writeBuffer();
+  }
+
+  async function exportHours(){
+    try {
+      const buf = await buildHoursExcelBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlob(blob, 'grilla-turnos-horas-' + filePart() + '.xlsx');
+      toast('Horas exportadas');
+    } catch(err){
+      console.error(err);
+      alert('No se pudieron generar las horas. Probá de nuevo.');
+    }
+  }
+
   function exportSheetTitle(cal){
     if (state.periodMode === 'range' && state.range){
-      return 'GRILLA DE TURNOS · ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length-1].iso);
+      return 'GRILLA DE TURNOS DPSAT · ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length-1].iso);
     }
-    return 'GRILLA DE TURNOS · ' + MONTH_NAMES[state.month-1].toUpperCase() + ' ' + state.year;
+    return 'GRILLA DE TURNOS DPSAT · ' + MONTH_NAMES[state.month-1].toUpperCase() + ' ' + state.year;
   }
 
   function fillCell(cell, argb){
@@ -2262,7 +2571,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const cal = currentCalendar();
     const days = cal.days;
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'Grilla de turnos';
+    wb.creator = 'Grilla de turnos DPSAT';
     wb.created = new Date();
     const ws = wb.addWorksheet('Grilla', {
       views: [{ state: 'frozen', xSplit: 1, ySplit: 3, showGridLines: false }],
@@ -2324,6 +2633,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     // Personas: dos filas por persona (Turno / Código)
     let row = 4;
     const firstEmpRow = row;
+    const timeCodeList = timeCodes().concat(['F','0','VAC']);
+    const timeCodeCsv = timeCodeList.join(',');
     for (const emp of state.employees){
       const r1 = row, r2 = row + 1;
       ws.mergeCells(r1, 1, r2, 1);
@@ -2365,8 +2676,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
           errorStyle: 'warning', errorTitle: 'Turno', error: 'Usá M, N, F, 0 o VAC.'
         });
         ws.dataValidations.add(firstColLetter + r2 + ':' + lastColLetter + r2, {
-          type: 'list', allowBlank: true, formulae: ['"H1,H2,H4,H5,M3,F,0,VAC"'], showErrorMessage: true,
-          errorStyle: 'warning', errorTitle: 'Código', error: 'Usá H1, H2, H4, H5, M3, F, 0 o VAC.'
+          type: 'list', allowBlank: true, formulae: ['"' + timeCodeCsv + '"'], showErrorMessage: true,
+          errorStyle: 'warning', errorTitle: 'Código', error: 'Usá ' + timeCodeList.slice(0, -1).join(', ') + ' o ' + timeCodeList[timeCodeList.length - 1] + '.'
         });
       } catch(err){}
       row += 2;
@@ -2381,7 +2692,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const footRow = row + 1;
     ws.mergeCells(footRow, 1, footRow, totalCols);
     const foot = ws.getCell(footRow, 1);
-    foot.value = 'Arriba: turno M/N · abajo: código · H1/H2/H4/H5/M3 se cargan en la fila Código.';
+    foot.value = 'Arriba: turno M/N · abajo: código · ' + timeCodes().join('/') + ' se cargan en la fila Código.';
     foot.font = { name: 'Arial', size: 8, italic: true, color: { argb: MUTED } };
     foot.alignment = { horizontal: 'left', vertical: 'middle' };
     ws.getRow(footRow).height = 15;
@@ -2460,7 +2771,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function cleanExcelCode(v){
     const s = String(v || '').toUpperCase().replace(/\s+/g, '');
     if (!s) return '';
-    return /^(H1|H2|H4|H5|M3|M|N|F|0|VAC)$/.test(s) ? s : '';
+    if (s === 'M' || s === 'N' || s === 'F' || s === '0' || s === 'VAC') return s;
+    return isValidTimeCode(s) ? s : '';
   }
 
   function detectMonthYear(sheet, maxRow){
@@ -2585,7 +2897,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
         dateCols.forEach((dc, i) => {
           let low = cleanExcelCode(raw.lower[i]);
           let up = cleanExcelCode(raw.upper[i]);
-          if (TIME_CODES.includes(up) && !low){ low = up; up = ''; }
+          if (isTimeCode(up) && !low){ low = up; up = ''; }
           if (up === 'M' || up === 'N'){
             if (low === 'M' || low === 'N') low = '';
           } else if (up && !['F', '0', 'VAC'].includes(up)) up = '';
@@ -2682,7 +2994,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     // Título
     rectFill(tableX, top, tableW, bandH, dark);
-    const title = exportSheetTitle(cal).replace('GRILLA DE TURNOS · ', '');
+    const title = exportSheetTitle(cal).replace('GRILLA DE TURNOS DPSAT · ', '');
     const tSize = title.length > 27 ? (days.length > 40 ? 16 : 18) : (days.length > 40 ? 19 : 23);
     text(title, tableX, top + bandH / 2 + tSize * 0.34, tSize, true, white, 'center', tableW);
 
@@ -2865,9 +3177,27 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function configModalOpen(){ return !cfgModal.hidden; }
 
+  function renderShortcutCodeGrid(){
+    const grid = $('#shortcutKeyGrid');
+    if (!grid) return;
+    const rows = timeCodes().slice(0, 5).map((code, i) =>
+      '<div class="key-row"><kbd>' + (i + 1) + '</kbd><b>' + esc(code) + '</b> ' + esc(codeName(code)) + '</div>'
+    );
+    rows.push(
+      '<div class="key-row"><kbd>6</kbd><b>M</b> Turno día</div>',
+      '<div class="key-row"><kbd>7</kbd><b>N</b> Turno noche</div>',
+      '<div class="key-row"><kbd>8</kbd><b>F</b> Franco</div>',
+      '<div class="key-row"><kbd>9</kbd><b>0</b> Sin servicio</div>',
+      '<div class="key-row"><kbd>V</kbd><b>VAC</b> Vacaciones</div>',
+      '<div class="key-row"><kbd>B</kbd> Borrador</div>'
+    );
+    grid.innerHTML = rows.join('');
+  }
+
   function openShortcuts(){
     if (!popover.hidden) closePopover();
     if (!exportModal.hidden) closeExport();
+    renderShortcutCodeGrid();
     shortcutsModal.hidden = false;
     document.body.classList.add('modal-open');
   }
@@ -2942,6 +3272,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportJson').addEventListener('click', () => { closeExport(); exportJson(); });
   $('#exportXlsx').addEventListener('click', () => { closeExport(); exportExcel(); });
   $('#exportPdf').addEventListener('click', () => { closeExport(); exportPdf(); });
+  $('#exportHours').addEventListener('click', () => { closeExport(); exportHours(); });
 
   $('#undoBtn').addEventListener('click', undoLast);
   $('#shortcutsBtn').addEventListener('click', openShortcuts);
@@ -3023,7 +3354,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (e.key === '['){ e.preventDefault(); if (!prevBtn.disabled) prevBtn.click(); return; }
     if (e.key === ']'){ e.preventDefault(); if (!nextBtn.disabled) nextBtn.click(); return; }
 
-    const code = CODE_KEYS[e.key] || CODE_KEYS[e.key.toLowerCase()];
+    const keys = codeKeys();
+    const code = keys[e.key] || keys[e.key.toLowerCase()];
     if (code){
       e.preventDefault();
       if (selectionMode && selected.size){ applyToSelection(code); return; }
@@ -3135,7 +3467,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     return null;
   }
   function fbSaveSession(){
-    if (fbSession) fbStorageSet(FB_SESSION_KEY, JSON.stringify(fbSession));
+    /* La sesión queda solo en memoria: al abrir o recargar la página siempre se pide ingresar. */
   }
 
   function fbDocUrl(){
@@ -3700,7 +4032,9 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function fbInit(){
     fbLoadConfig();
-    fbSession = fbLoadSession();
+    /* La página siempre arranca en modo lectura; no se reabre la sesión automáticamente. */
+    fbStorageRemove(FB_SESSION_KEY);
+    fbSession = null;
     authModal.hidden = true;
     document.body.classList.remove('modal-open');
     syncStatus.hidden = !fbConfig;
