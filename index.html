@@ -486,6 +486,18 @@
   }
   .sync-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:#b3ac9e}
   .sync-pill[hidden]{display:none}
+  .lock-note{display:none; align-items:center; padding:0 2px; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted)}
+  body.locked .lock-note{display:inline-flex}
+  body.locked .toolbar,
+  body.locked #cfgBtn,
+  body.locked #importBtn,
+  body.locked #clearBtn,
+  body.locked .add-row,
+  body.locked .name-remove,
+  body.locked .shift-badge{display:none !important}
+  body.locked td.cell,
+  body.locked th.date[data-date]{cursor:default}
+  body.locked .name-text{pointer-events:none}
   .sync-pill.ok{color:#4c6b3b}
   .sync-pill.ok::before{background:#7fa35c}
   .sync-pill.busy{color:#8a6b2b}
@@ -574,7 +586,7 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 
 <header class="appbar">
   <div class="brand">
@@ -596,8 +608,9 @@
     <button class="btn" id="cfgBtn" type="button" title="Período y horas por código">Configurar</button>
     <button class="btn" id="printBtn" type="button">Imprimir</button>
     <button class="btn" id="exportBtn" type="button" aria-haspopup="dialog" title="Exportar como Excel, PDF o JSON">Exportar</button>
-    <label class="btn" title="Abrir un Excel (.xlsx) exportado desde esta grilla">Importar<input type="file" id="importInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.json,application/json" hidden></label>
-    <button class="btn" id="authBtn" type="button" title="Ingresar o configurar la conexión con Firebase">Ingresar</button>
+    <label class="btn" id="importBtn" title="Abrir un Excel (.xlsx) exportado desde esta grilla">Importar<input type="file" id="importInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.json,application/json" hidden></label>
+    <span class="lock-note" id="lockNote">Solo lectura</span>
+    <button class="btn" id="authBtn" type="button" title="Ingresar al panel de control">Panel de control</button>
     <button class="btn ghost-danger" id="clearBtn" type="button">Limpiar mes</button>
   </div>
 </header>
@@ -767,14 +780,14 @@
 <div class="modal-backdrop" id="authModal" hidden>
   <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-head">
-      <h2 id="authTitle">Conexión con Firebase</h2>
+      <h2 id="authTitle">Panel de control</h2>
       <button type="button" class="modal-close" id="authClose" aria-label="Cerrar">×</button>
     </div>
     <div class="modal-body">
       <p class="auth-lead" id="authLead"></p>
 
       <section id="authConfigSection" hidden>
-        <label class="auth-field" for="authConfigText">Configuración de Firebase
+        <label class="auth-field" for="authConfigText">Configuración de la página
           <textarea id="authConfigText" spelling="false" placeholder='const firebaseConfig = {
   apiKey: "...",
   authDomain: "...",
@@ -784,11 +797,9 @@
         </label>
         <div class="auth-actions">
           <button type="button" class="btn primary" id="authConfigSave">Usar configuración</button>
-          <button type="button" class="btn" id="authConfigDownload" hidden>Descargar HTML configurado</button>
-          <button type="button" class="btn" id="authBackLogin" hidden>Volver a ingresar</button>
         </div>
         <p class="auth-error" id="authConfigError"></p>
-        <p class="auth-note">Pegá el bloque que entrega Firebase al crear la app web. La clave de API es pública; la protección real está en las reglas de Firestore y en las cuentas de Authentication.</p>
+        <p class="auth-note">Pegá una sola vez el bloque de configuración del servicio. No se muestra a las visitas de la página.</p>
       </section>
 
       <section id="authLoginSection" hidden>
@@ -804,10 +815,7 @@
             <button type="submit" class="btn primary" id="authSubmit">Ingresar</button>
           </div>
         </form>
-        <p class="auth-note">Las cuentas se crean a mano en Firebase Authentication. No hay registro público.</p>
-        <div class="auth-actions auth-config-toggle">
-          <button type="button" class="auth-link" id="authShowConfig">Configurar conexión</button>
-        </div>
+        <p class="auth-note">El acceso es solo para personas autorizadas.</p>
       </section>
 
       <section id="authSessionSection" hidden>
@@ -815,7 +823,10 @@
           <div><span>Sesión iniciada</span><b id="authSessionEmail"></b></div>
           <button type="button" class="btn" id="authLogout">Cerrar sesión</button>
         </div>
-        <p class="auth-note">La grilla se guarda en Firestore y se comparte con las demás personas autorizadas.</p>
+        <div class="auth-actions">
+          <button type="button" class="btn" id="authConfigDownload" hidden>Descargar página configurada</button>
+        </div>
+        <p class="auth-note">Los cambios se guardan y se comparten con las demás personas autorizadas.</p>
       </section>
     </div>
   </div>
@@ -949,11 +960,11 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const authModal = $('#authModal');
   const authClose = $('#authClose');
   const authLead = $('#authLead');
+  const authTitle = $('#authTitle');
   const authConfigSection = $('#authConfigSection');
   const authConfigText = $('#authConfigText');
   const authConfigSave = $('#authConfigSave');
   const authConfigDownload = $('#authConfigDownload');
-  const authBackLogin = $('#authBackLogin');
   const authConfigError = $('#authConfigError');
   const authLoginSection = $('#authLoginSection');
   const authLoginForm = $('#authLoginForm');
@@ -961,7 +972,6 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const authPassword = $('#authPassword');
   const authError = $('#authError');
   const authSubmit = $('#authSubmit');
-  const authShowConfig = $('#authShowConfig');
   const authSessionSection = $('#authSessionSection');
   const authSessionEmail = $('#authSessionEmail');
   const authLogout = $('#authLogout');
@@ -1157,6 +1167,24 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let fbPollTimer = null;
   let fbAuthForce = false;
   let fbConfigSource = 'none';
+  let canEdit = false;
+  let fbPublicVersion = 0;
+  let fbPublicPollTimer = null;
+
+  function applyEditMode(on){
+    const next = !!on;
+    const changed = (canEdit !== next);
+    canEdit = next;
+    document.body.classList.toggle('locked', !canEdit);
+    if (!canEdit){
+      if (selectionMode) resetSelectionMode();
+      if (!popover.hidden) closePopover();
+      activeCode = null;
+      updateBrushUI();
+      updateSelectionUI();
+    }
+    if (changed) render();
+  }
 
   function saveNow(opts){
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
@@ -1319,6 +1347,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function setCode(empId, date, row, code){
+    if (!canEdit) return;
     const emp = state.employees.find(e => e.id === empId);
     if (!emp) return;
     if (code && !isCodeAllowed(row, code)) return;
@@ -1372,7 +1401,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     let dateRow = '<tr class="dates-row">';
     for (const d of days){
       const mods = (d.weekend ? ' weekend' : '') + (d.kind === 'feriado' ? ' feriado' : (d.kind === 'nolab' ? ' nolab' : '')) + (d.inMonth ? '' : ' out');
-      const tip = (holidayTitle(d.hols) ? holidayTitle(d.hols) + ' · ' : '') + 'Clic para seleccionar todo el día';
+      const tip = (holidayTitle(d.hols) ? holidayTitle(d.hols) + ' · ' : '') + (canEdit ? 'Clic para seleccionar todo el día' : 'Fecha');
       wdRow += `<th class="wd${mods}" scope="col">${WEEKDAYS[d.wd]}</th>`;
       dateRow += `<th class="date${mods}" scope="col" data-date="${d.iso}" title="${esc(tip)}">${d.num}</th>`;
     }
@@ -1383,23 +1412,25 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     state.employees.forEach((emp) => {
       body += `<tr class="emp emp-start turno" data-emp="${emp.id}">`;
       body += `<th class="name" rowspan="2" scope="row">` +
-              `<span class="name-text" contenteditable="true" spellcheck="false" data-emp="${emp.id}">${nameHTML(emp)}</span>` +
-              `<button type="button" class="shift-badge shift-${emp.shift}" data-emp="${emp.id}" title="Turno base: ${emp.shift === 'M' ? 'día' : 'noche'}. Clic para cambiar." aria-label="Cambiar turno base de ${esc(emp.name)}">${emp.shift === 'M' ? 'DÍA' : 'NOCHE'}</button>` +
-              `<button type="button" class="name-remove" data-emp="${emp.id}" title="Quitar persona" aria-label="Quitar persona">×</button>` +
+              `<span class="name-text" contenteditable="${canEdit ? 'true' : 'false'}" spellcheck="false" data-emp="${emp.id}">${nameHTML(emp)}</span>` +
+              (canEdit
+                ? `<button type="button" class="shift-badge shift-${emp.shift}" data-emp="${emp.id}" title="Turno base: ${emp.shift === 'M' ? 'día' : 'noche'}. Clic para cambiar." aria-label="Cambiar turno base de ${esc(emp.name)}">${emp.shift === 'M' ? 'DÍA' : 'NOCHE'}</button>` +
+                  `<button type="button" class="name-remove" data-emp="${emp.id}" title="Quitar persona" aria-label="Quitar persona">×</button>`
+                : '') +
               `</th>`;
       body += buildRowCells(emp, 't', days);
       body += '</tr>';
       body += `<tr class="emp emp-end codigo" data-emp="${emp.id}">` + buildRowCells(emp, 'c', days) + '</tr>';
     });
     if (!state.employees.length){
-      body = `<tr><td class="empty" colspan="${days.length + 1}">No hay personas en la grilla. Agregá una con el botón de abajo.</td></tr>`;
+      body = `<tr><td class="empty" colspan="${days.length + 1}">No hay personas en la grilla.${canEdit ? ' Agregá una con el botón de abajo.' : ''}</td></tr>`;
     }
 
     const aria = `Grilla de turnos del ${formatDmy(days[0].iso)} al ${formatDmy(days[days.length-1].iso)}`;
     return `<div class="month-band">${bandInnerHTML()}</div>` +
       `<table class="grid" role="grid" aria-label="${aria}">${cols}` +
       `<thead>${wdRow}${dateRow}</thead><tbody>${body}</tbody></table>` +
-      `<div class="add-row"><button type="button" class="add-btn" id="addPersonBtn">+ Agregar persona</button></div>`;
+      (canEdit ? `<div class="add-row"><button type="button" class="add-btn" id="addPersonBtn">+ Agregar persona</button></div>` : '');
   }
 
   function renderFooter(cal){
@@ -1637,7 +1668,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function applyToSelection(code){
-    if (!selected.size) return;
+    if (!canEdit || !selected.size) return;
     const targets = [];
     let skipped = 0;
     for (const key of selected){
@@ -1668,6 +1699,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function selectDateColumn(iso, extend){
+    if (!canEdit) return;
     const cal = currentCalendar();
     const index = new Map(cal.days.map((d, i) => [d.iso, i]));
     const clicked = index.get(iso);
@@ -1758,6 +1790,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let painting = false, lastPaintKey = '';
 
   function paintAt(td, clientX){
+    if (!canEdit) return;
     const t = cellTarget(td, clientX);
     if (!t.date) return;
     if (!isCodeAllowed(t.row, activeCode)) return;
@@ -1770,6 +1803,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function selectTargetDown(td, target, e){
+    if (!canEdit) return;
     const wasSelection = selectionMode;
     let plain = true;
     if (e.shiftKey){
@@ -1830,6 +1864,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   sheet.addEventListener('pointerdown', (e) => {
+    if (!canEdit) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const td = e.target.closest('td.cell');
     if (!td) return;
@@ -1871,6 +1906,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let popTarget = null;
 
   function openPopover(td, clientX){
+    if (!canEdit) return;
     const t = cellTarget(td, clientX);
     const emp = state.employees.find(e => e.id === t.empId);
     if (!emp) return;
@@ -1923,6 +1959,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   /* ---------- eventos de la hoja ---------- */
   sheet.addEventListener('click', (e) => {
+    if (!canEdit) return;
     const rm = e.target.closest('.name-remove');
     if (rm){
       e.preventDefault(); e.stopPropagation();
@@ -1975,12 +2012,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   });
 
   sheet.addEventListener('keydown', (e) => {
+    if (!canEdit) return;
     if (e.target.closest && e.target.closest('.name-text') && e.key === 'Enter'){
       e.preventDefault(); e.target.blur();
     }
   });
 
   sheet.addEventListener('focusout', (e) => {
+    if (!canEdit) return;
     const el = e.target.closest ? e.target.closest('.name-text') : null;
     if (!el) return;
     const emp = state.employees.find(x => x.id === el.dataset.emp);
@@ -2965,6 +3004,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (activeCode !== null){ activeCode = null; updateBrushUI(); updateSelectionUI(); }
       return;
     }
+    if (!canEdit) return;
     if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden) return;
     if (isTypingTarget(e.target)) return;
 
@@ -3110,14 +3150,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function fbUpdateAuthButton(){
-    if (fbConfig && fbSession && fbSession.email){
-      const name = fbSession.email.split('@')[0];
-      authBtn.textContent = name.length > 16 ? name.slice(0, 15) + '…' : name;
-      authBtn.title = 'Sesión de ' + fbSession.email;
-    } else {
-      authBtn.textContent = 'Ingresar';
-      authBtn.title = 'Ingresar o configurar la conexión con Firebase';
+    if (!fbConfig){
+      authBtn.textContent = 'Configurar';
+      authBtn.title = 'Configuración inicial de la página';
+      return;
     }
+    authBtn.textContent = 'Panel de control';
+    authBtn.title = (fbSession && fbSession.email) ? 'Sesión iniciada: ' + fbSession.email : 'Ingresar al panel de control';
   }
 
   function fbParseConfig(text){
@@ -3149,21 +3188,17 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     authLoginSection.hidden = view !== 'login';
     authSessionSection.hidden = view !== 'session';
     authClose.hidden = fbAuthForce;
-    authShowConfig.hidden = fbConfigSource === 'embedded';
-    authShowConfig.textContent = fbConfig ? 'Cambiar configuración' : 'Configurar conexión';
-    authConfigDownload.hidden = !(fbConfig && fbConfigSource === 'local');
-    authBackLogin.hidden = !fbConfig;
+    authConfigDownload.hidden = !(view === 'session' && fbConfig && fbConfigSource === 'local');
+    authTitle.textContent = view === 'config' ? 'Configuración inicial' : 'Panel de control';
     authError.textContent = '';
     authConfigError.textContent = '';
     if (view === 'config'){
-      authLead.textContent = 'Pegá la configuración de tu proyecto de Firebase para activar el ingreso y la sincronización. Mientras tanto la grilla funciona en este navegador.';
+      authLead.textContent = 'Pegá acá el bloque de configuración del servicio. Solo hace falta una vez; después la página queda lista para publicar.';
       authConfigText.value = (fbConfig && fbConfigSource === 'local') ? JSON.stringify(fbConfig, null, 2) : '';
     } else if (view === 'login'){
-      authLead.textContent = fbConfig
-        ? 'Ingresá con la cuenta que te crearon en Firebase. La grilla se comparte con las demás personas autorizadas.'
-        : 'Ingresá con tu cuenta para sincronizar la grilla.';
+      authLead.textContent = 'Ingresá con tu correo y contraseña para editar la grilla.';
     } else {
-      authLead.textContent = 'Tu sesión está activa. La grilla se guarda en Firestore y se comparte con las demás personas autorizadas.';
+      authLead.textContent = 'Sesión iniciada. Ya podés editar la grilla; los cambios se guardan automáticamente.';
       authSessionEmail.textContent = (fbSession && fbSession.email) || '';
     }
   }
@@ -3198,6 +3233,45 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     updateBrushUI();
     updateSelectionUI();
     render();
+  }
+
+  function fbApplyPublicState(parsed, version){
+    if (selectionMode) resetSelectionMode();
+    if (!popover.hidden) closePopover();
+    activeCode = null;
+    state = parsed;
+    fbPublicVersion = Number(version) || 0;
+    saveNow({ skipRemote: true });
+    updateBrushUI();
+    updateSelectionUI();
+    render();
+  }
+
+  async function fbLoadPublicGrid(){
+    if (!fbConfig || fbSession) return;
+    const doc = await fbFetchPublicDoc();
+    if (!doc || !doc.exists || !doc.payload) return;
+    let parsed = null;
+    try { parsed = normalize(JSON.parse(doc.payload)); } catch(e){}
+    if (parsed && doc.version > fbPublicVersion) fbApplyPublicState(parsed, doc.version);
+  }
+
+  function fbStartPublicPolling(){
+    clearInterval(fbPublicPollTimer);
+    fbPublicPollTimer = setInterval(async () => {
+      if (!fbConfig || fbSession || document.hidden) return;
+      const doc = await fbFetchPublicDoc();
+      if (!doc || !doc.exists || !doc.payload) return;
+      if (doc.version <= fbPublicVersion) return;
+      let parsed = null;
+      try { parsed = normalize(JSON.parse(doc.payload)); } catch(e){}
+      if (parsed) fbApplyPublicState(parsed, doc.version);
+    }, FB_POLL_MS);
+  }
+
+  function fbStartPublicView(){
+    fbLoadPublicGrid();
+    fbStartPublicPolling();
   }
 
   async function fbEnsureToken(force){
@@ -3241,6 +3315,17 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     return r;
   }
 
+  function fbParseDocJson(j){
+    const f = (j && j.fields) || {};
+    return {
+      exists: true,
+      payload: (f.payload && typeof f.payload.stringValue === 'string') ? f.payload.stringValue : '',
+      version: parseInt((f.version && f.version.integerValue) || '0', 10) || 0,
+      actualizado: (f.actualizado && f.actualizado.timestampValue) || '',
+      actualizadoPor: (f.actualizadoPor && f.actualizadoPor.stringValue) || ''
+    };
+  }
+
   async function fbGetDoc(){
     const r = await fbAuthFetch(fbDocUrl(), { method: 'GET', headers: {} }, false);
     if (r.status === 404) return { exists: false };
@@ -3249,14 +3334,17 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       throw fbHttpError(r.status, txt);
     }
     const j = await r.json();
-    const f = j.fields || {};
-    return {
-      exists: true,
-      payload: (f.payload && typeof f.payload.stringValue === 'string') ? f.payload.stringValue : '',
-      version: parseInt((f.version && f.version.integerValue) || '0', 10) || 0,
-      actualizado: (f.actualizado && f.actualizado.timestampValue) || '',
-      actualizadoPor: (f.actualizadoPor && f.actualizadoPor.stringValue) || ''
-    };
+    return fbParseDocJson(j);
+  }
+
+  async function fbFetchPublicDoc(){
+    if (!fbConfig) return null;
+    try {
+      const r = await fetch(fbDocUrl(), { method: 'GET', headers: {} });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return fbParseDocJson(j);
+    } catch(e){ return null; }
   }
 
   function fbPayloadJson(){
@@ -3420,26 +3508,33 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function fbForceLogin(message){
     clearTimeout(fbRemoteTimer);
     clearInterval(fbPollTimer);
+    clearInterval(fbPublicPollTimer);
     fbRemoteTimer = null;
     fbPollTimer = null;
+    fbPublicPollTimer = null;
     fbSession = null;
     fbStorageRemove(FB_SESSION_KEY);
     fbSynced = false;
     fbRemoteVersion = 0;
     fbRemoteDirty = false;
     fbRemoteSaving = false;
-    fbAuthForce = true;
+    fbAuthForce = false;
+    applyEditMode(false);
     fbUpdateAuthButton();
-    fbSetSync('busy', 'Iniciar sesión');
-    fbOpenAuth('login', true);
-    authError.textContent = message || 'Ingresá con tu cuenta para continuar.';
+    fbSetSync(null, '');
+    fbOpenAuth('login', false);
+    authError.textContent = message || 'Tu sesión venció. Ingresá de nuevo para editar la grilla.';
+    fbPublicVersion = 0;
+    fbStartPublicView();
   }
 
   function fbLogout(){
     clearTimeout(fbRemoteTimer);
     clearInterval(fbPollTimer);
+    clearInterval(fbPublicPollTimer);
     fbRemoteTimer = null;
     fbPollTimer = null;
+    fbPublicPollTimer = null;
     fbSession = null;
     fbStorageRemove(FB_SESSION_KEY);
     fbSynced = false;
@@ -3447,15 +3542,17 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     fbRemoteDirty = false;
     fbRemoteSaving = false;
     fbErrorNotified = '';
+    fbAuthForce = false;
+    applyEditMode(false);
     fbUpdateAuthButton();
+    authModal.hidden = true;
+    document.body.classList.remove('modal-open');
     if (fbConfig){
-      fbSetSync('busy', 'Iniciar sesión');
-      fbOpenAuth('login', true);
-      authError.textContent = 'Sesión cerrada. Ingresá con tu cuenta para continuar.';
-      toast('Sesión cerrada');
-    } else {
-      authModal.hidden = true;
+      fbSetSync(null, '');
+      fbPublicVersion = 0;
+      fbStartPublicView();
     }
+    toast('Sesión cerrada');
   }
 
   async function fbLogin(email, password){
@@ -3497,16 +3594,19 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   async function fbStartSession(){
+    clearInterval(fbPublicPollTimer);
+    fbPublicPollTimer = null;
     fbSetSync('busy', 'Conectando…');
     try {
       await fbEnsureToken();
     } catch(err){
       if (err.code === 'NETWORK'){
         fbSetSync('error', 'Sin conexión');
+        applyEditMode(true);
         fbStartPolling();
         return;
       }
-      fbForceLogin('Tu sesión venció. Ingresá de nuevo.');
+      fbForceLogin('Tu sesión venció. Ingresá de nuevo para editar la grilla.');
       return;
     }
     try {
@@ -3515,7 +3615,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     } catch(err){
       fbHandleSyncError(err);
     }
-    fbStartPolling();
+    if (fbSession){
+      fbStartPolling();
+      applyEditMode(true);
+    }
   }
 
   function fbSaveConfigFromText(){
@@ -3525,8 +3628,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       fbStorageSet(FB_CONFIG_KEY, JSON.stringify(cfg));
       clearTimeout(fbRemoteTimer);
       clearInterval(fbPollTimer);
+      clearInterval(fbPublicPollTimer);
       fbRemoteTimer = null;
       fbPollTimer = null;
+      fbPublicPollTimer = null;
       fbStorageRemove(FB_SESSION_KEY);
       fbConfig = cfg;
       fbConfigSource = 'local';
@@ -3535,14 +3640,16 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       fbRemoteVersion = 0;
       fbRemoteDirty = false;
       fbRemoteSaving = false;
-      fbAuthForce = true;
+      fbAuthForce = false;
+      applyEditMode(false);
       fbUpdateAuthButton();
-      fbSetSync('busy', 'Iniciar sesión');
+      fbSetSync(null, '');
       authConfigText.value = JSON.stringify(cfg, null, 2);
-      authConfigDownload.hidden = false;
-      toast('Conexión guardada');
-      fbOpenAuth('login', true);
-      authError.textContent = 'Ingresá con la cuenta creada en Firebase Authentication.';
+      toast('Configuración guardada');
+      fbOpenAuth('login', false);
+      authError.textContent = 'Ingresá con tu cuenta para editar la grilla.';
+      fbPublicVersion = 0;
+      fbStartPublicView();
     } catch(err){
       authConfigError.textContent = err.message || 'No se pudo leer la configuración.';
     }
@@ -3563,14 +3670,16 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     ['#authConfigSection', '#authLoginSection', '#authSessionSection'].forEach(sel => hideInClone(sel, true));
     hideInClone('#authClose', false);
     hideInClone('#authConfigDownload', true);
-    hideInClone('#authBackLogin', true);
     hideInClone('#syncStatus', true);
     const bodyClone = clone.querySelector('body');
-    if (bodyClone) bodyClone.classList.remove('modal-open', 'selecting');
+    if (bodyClone){
+      bodyClone.classList.remove('modal-open', 'selecting');
+      bodyClone.classList.add('locked');
+    }
     const btnClone = clone.querySelector('#authBtn');
     if (btnClone){
-      btnClone.textContent = 'Ingresar';
-      btnClone.setAttribute('title', 'Ingresar o configurar la conexión con Firebase');
+      btnClone.textContent = 'Panel de control';
+      btnClone.setAttribute('title', 'Ingresar al panel de control');
     }
     const pillClone = clone.querySelector('#syncStatus');
     if (pillClone){
@@ -3596,34 +3705,29 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     fbUpdateAuthButton();
     if (!fbConfig){
       fbSetSync(null, '');
+      applyEditMode(true);
       return;
     }
     if (fbSession && fbSession.refreshToken && fbSession.email){
       fbAuthForce = false;
-      authModal.hidden = true;
-      document.body.classList.remove('modal-open');
       fbSetSync('busy', 'Conectando…');
       fbStartSession();
     } else {
       fbSession = null;
-      fbAuthForce = true;
-      fbSetSync('busy', 'Iniciar sesión');
-      fbOpenAuth('login', true);
-      authError.textContent = 'Ingresá con tu cuenta para usar la grilla.';
+      fbSetSync(null, '');
+      fbStartPublicView();
     }
   }
 
   authBtn.addEventListener('click', () => {
     if (!fbConfig){ fbAuthForce = false; fbOpenAuth('config', false); return; }
     if (fbSession && fbSession.email){ fbOpenAuth('session', false); return; }
-    fbOpenAuth('login', true);
+    fbOpenAuth('login', false);
   });
   authClose.addEventListener('click', fbCloseAuth);
   authModal.addEventListener('pointerdown', (e) => { if (e.target === authModal) fbCloseAuth(); });
-  authShowConfig.addEventListener('click', () => fbOpenAuth('config', fbAuthForce));
   authConfigSave.addEventListener('click', fbSaveConfigFromText);
   authConfigDownload.addEventListener('click', fbDownloadConfiguredHtml);
-  authBackLogin.addEventListener('click', () => fbOpenAuth('login', fbAuthForce));
   authLogout.addEventListener('click', fbLogout);
   authLoginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
