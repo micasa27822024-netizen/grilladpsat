@@ -474,6 +474,7 @@
   .export-option[data-format="xlsx"] .export-icon{background:#e5f3e8; border-color:#bdd8c2; color:#245f34}
   .export-option[data-format="pdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
   .export-option[data-format="hours"] .export-icon{background:#e8eef8; border-color:#b9cbe4; color:#2c4f78; font-size:9.5px}
+  .export-option[data-format="hourspdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
   .export-option[data-format="json"] .export-icon{background:#f5f1e7; color:#5d574e}
   .export-name{font-size:12px; font-weight:700; letter-spacing:.02em; align-self:end}
   .export-desc{font-size:10.5px; line-height:1.4; color:var(--muted); align-self:start; margin-top:2px}
@@ -746,6 +747,11 @@
           <span class="export-icon">HORAS</span>
           <span class="export-name">Horas de los empleados (.xlsx)</span>
           <span class="export-desc">Resumen de horas diurnas, nocturnas y totales por persona, con el detalle día por día.</span>
+        </button>
+        <button type="button" class="export-option" data-format="hourspdf" id="exportHoursPdf">
+          <span class="export-icon">PDF</span>
+          <span class="export-name">Resumen de horas · PDF</span>
+          <span class="export-desc">Resumen de diurnas, nocturnas y totales por persona, listo para imprimir o enviar.</span>
         </button>
         <button type="button" class="export-option" data-format="json" id="exportJson">
           <span class="export-icon">JSON</span>
@@ -2531,6 +2537,142 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   }
 
+  function buildHoursPdfBytes(){
+    const cal = currentCalendar();
+    const { rows, totals } = hoursSummaryFor(cal);
+    const pageW = 595.28, pageH = 841.89, margin = 36;
+    const tableW = pageW - margin * 2;
+    const colW = [tableW - 3 * 82, 82, 82, 82];
+    const colX = [margin, margin + colW[0], margin + colW[0] + colW[1], margin + colW[0] + colW[1] + colW[2]];
+    const tableTop = 94;
+    const headerH = 22;
+    const rowH = 22;
+    const footerLimit = pageH - 38;
+    const rowsPerPage = Math.max(1, Math.floor((footerLimit - (tableTop + headerH)) / rowH));
+    const allRows = rows.map(r => ({ name: r.name, day: fmtHours(r.day), night: fmtHours(r.night), total: fmtHours(r.total), isTotal: false }));
+    allRows.push({ name: 'Total equipo', day: fmtHours(totals.day), night: fmtHours(totals.night), total: fmtHours(totals.total), isTotal: true });
+    const pageCount = Math.max(1, Math.ceil(allRows.length / rowsPerPage));
+    const pages = [];
+
+    const dark = '0.169 0.165 0.157';
+    const muted = '0.54 0.52 0.485';
+    const white = '1 1 1';
+    const headerBg = '0.969 0.957 0.929';
+    const totalBg = '1 0.984 0.86';
+    const lineCol = '0.88 0.86 0.82';
+
+    function fitText(str, maxW, size, bold){
+      const original = String(str == null ? '' : str);
+      let s = original;
+      if (pdfTextWidth(s, size, bold) <= maxW) return s;
+      while (s.length > 1 && pdfTextWidth(s + '...', size, bold) > maxW) s = s.slice(0, -1);
+      return s + '...';
+    }
+
+    for (let pi = 0; pi < pageCount; pi++){
+      const out = [];
+      const slice = allRows.slice(pi * rowsPerPage, (pi + 1) * rowsPerPage);
+      const Y = (yt) => pageH - yt;
+      function rectFill(x, yt, w, h, color){
+        out.push(color + ' rg ' + x.toFixed(2) + ' ' + Y(yt + h).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f');
+      }
+      function hline(x1, x2, yt, color, lw){
+        out.push(color + ' RG ' + lw.toFixed(2) + ' w ' + x1.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' l S');
+      }
+      function vline(x, yt1, yt2, color, lw){
+        out.push(color + ' RG ' + lw.toFixed(2) + ' w ' + x.toFixed(2) + ' ' + Y(yt1).toFixed(2) + ' m ' + x.toFixed(2) + ' ' + Y(yt2).toFixed(2) + ' l S');
+      }
+      function text(str, x, yt, size, bold, color, align, span){
+        if (str === null || str === undefined || str === '') return;
+        str = String(str);
+        const tw = pdfTextWidth(str, size, bold);
+        let tx = x;
+        if (align === 'center') tx = x + ((span || 0) - tw) / 2;
+        else if (align === 'right') tx = x + (span || 0) - tw;
+        tx = Math.max(1, tx);
+        out.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size.toFixed(2) + ' Tf ' + color + ' rg 1 0 0 1 ' + tx.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' Tm (' + pdfEscape(str) + ') Tj ET');
+      }
+
+      // Encabezado
+      rectFill(margin, margin, tableW, 34, dark);
+      text('RESUMEN DE HORAS DE LOS EMPLEADOS', margin, margin + 22, 14, true, white, 'center', tableW);
+      const period = 'Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso);
+      const night = 'Nocturno: ' + state.nightStart + ' a ' + state.nightEnd;
+      text(period, margin, margin + 51, 8.5, false, dark, 'left', 0);
+      text(night, margin, margin + 51, 8.5, false, muted, 'right', tableW);
+
+      // Tabla
+      rectFill(margin, tableTop, tableW, headerH, headerBg);
+      const heads = ['Empleado', 'Diurnas', 'Nocturnas', 'Total'];
+      heads.forEach((h, i) => {
+        if (i === 0) text(h, colX[i] + 8, tableTop + 14.5, 8.5, true, dark, 'left', 0);
+        else text(h, colX[i] + 8, tableTop + 14.5, 8.5, true, dark, 'right', colW[i] - 16);
+      });
+      hline(margin, margin + tableW, tableTop + headerH, dark, 0.9);
+
+      let y = tableTop + headerH;
+      slice.forEach((row) => {
+        if (row.isTotal) rectFill(margin, y, tableW, rowH, totalBg);
+        const base = y + 14.5;
+        const bold = row.isTotal;
+        text(fitText(row.name, colW[0] - 16, 8.6, bold), colX[0] + 8, base, 8.6, bold, dark, 'left', 0);
+        [row.day, row.night, row.total].forEach((v, i) => {
+          text(v, colX[i + 1] + 8, base, 8.6, bold, dark, 'right', colW[i + 1] - 16);
+        });
+        y += rowH;
+        if (y < tableTop + headerH + slice.length * rowH) hline(margin, margin + tableW, y, lineCol, 0.5);
+      });
+      hline(margin, margin + tableW, tableTop + headerH + slice.length * rowH, dark, 0.9);
+      [1, 2, 3].forEach(i => vline(colX[i], tableTop, tableTop + headerH + slice.length * rowH, lineCol, 0.5));
+
+      // Pie
+      hline(margin, margin + tableW, pageH - 30, lineCol, 0.5);
+      text('Grilla de turnos DPSAT', margin, pageH - 18, 8, false, muted, 'left', 0);
+      text('Página ' + (pi + 1) + ' de ' + pageCount, margin, pageH - 18, 8, false, muted, 'right', tableW);
+
+      pages.push(out.join('\n'));
+    }
+
+    const objs = [];
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    const pageIds = [];
+    let nextId = 5;
+    pages.forEach((content) => {
+      const pid = nextId++;
+      const cid = nextId++;
+      pageIds.push(pid);
+      objs[pid] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cid + ' 0 R >>';
+      objs[cid] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+    });
+    objs[2] = '<< /Type /Pages /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + pageIds.length + ' >>';
+
+    const maxObj = nextId - 1;
+    let pdf = '%PDF-1.4\n';
+    const offsets = [];
+    for (let i = 1; i <= maxObj; i++){
+      offsets[i] = pdf.length;
+      pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n';
+    }
+    const xref = pdf.length;
+    pdf += 'xref\n0 ' + (maxObj + 1) + '\n0000000000 65535 f \n';
+    for (let i = 1; i <= maxObj; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    pdf += 'trailer\n<< /Size ' + (maxObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return new TextEncoder().encode(pdf);
+  }
+
+  function exportHoursPdf(){
+    try {
+      const bytes = buildHoursPdfBytes();
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'grilla-turnos-horas-' + filePart() + '.pdf');
+      toast('Resumen de horas exportado');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el resumen en PDF. Probá de nuevo.');
+    }
+  }
+
   function exportSheetTitle(cal){
     if (state.periodMode === 'range' && state.range){
       return 'GRILLA DE TURNOS DPSAT · ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length-1].iso);
@@ -3273,6 +3415,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportXlsx').addEventListener('click', () => { closeExport(); exportExcel(); });
   $('#exportPdf').addEventListener('click', () => { closeExport(); exportPdf(); });
   $('#exportHours').addEventListener('click', () => { closeExport(); exportHours(); });
+  $('#exportHoursPdf').addEventListener('click', () => { closeExport(); exportHoursPdf(); });
 
   $('#undoBtn').addEventListener('click', undoLast);
   $('#shortcutsBtn').addEventListener('click', openShortcuts);
