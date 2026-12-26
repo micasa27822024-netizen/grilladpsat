@@ -456,6 +456,50 @@
   .modal-foot{display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #ece6da; background:#fbfaf7}
   .btn.primary{background:var(--ink); color:#fff; border-color:var(--ink)}
   .btn.primary:hover{background:#3a3835; border-color:#3a3835}
+  .btn:disabled, .mini-btn:disabled{opacity:.42; cursor:default; pointer-events:none; background:#fff; border-color:#ded7ca}
+
+  /* ---------- informe de horas ---------- */
+  .report-modal{max-width:840px}
+  .report-seg{flex-wrap:wrap}
+  .report-controls{display:flex; align-items:flex-end; gap:7px; flex-wrap:wrap; margin-top:10px}
+  .report-fields{display:flex; align-items:flex-end; gap:8px 12px; flex-wrap:wrap; flex:1 1 260px; min-width:0}
+  .report-fields label{display:flex; flex-direction:column; gap:4px; font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); min-width:0}
+  .report-fields input[type="date"], .report-fields input[type="month"], .report-select{
+    border:1px solid #d5cec1; border-radius:7px; padding:6px 8px; font:inherit; font-size:12px; font-weight:500;
+    color:var(--ink); background:#fff; letter-spacing:.01em; min-width:0;
+  }
+  .report-fields input[type="date"]:focus, .report-fields input[type="month"]:focus, .report-select:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 2px rgba(242,236,79,.55)}
+  .report-arrow{height:32px}
+  .report-employee-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .report-select{min-width:230px; max-width:100%}
+  .report-period-badge{font-size:10.5px; color:var(--muted); align-self:center}
+  .report-preview{border:1px solid #e1dbcf; border-radius:12px; padding:12px 14px; background:#fbfaf7; min-height:82px}
+  .report-preview-head{display:flex; flex-wrap:wrap; gap:3px 10px; align-items:baseline; margin-bottom:8px}
+  .report-preview-title{font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  .report-preview-range{font-size:12.5px; font-weight:700; letter-spacing:.02em}
+  .report-preview-scope{font-size:10.5px; color:var(--muted)}
+  .report-preview .hours-table{width:100%; flex:none; font-size:11px}
+  .report-empty{margin:2px 0; font-size:11px; line-height:1.5; color:var(--muted)}
+  .report-foot .report-foot-spacer{flex:1}
+  .report-foot{align-items:center; flex-wrap:wrap}
+
+  /* ---------- copiar mes anterior ---------- */
+  .copy-modal{max-width:540px}
+  .copy-lead{margin:0; font-size:11.5px; line-height:1.6; color:var(--ink-2)}
+  .copy-lead b{color:var(--ink)}
+  .copy-options{display:grid; gap:8px}
+  .copy-choice{
+    display:flex; gap:10px; align-items:flex-start; padding:11px 12px;
+    border:1px solid #e1dbcf; border-radius:10px; background:#fff; cursor:pointer;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .copy-choice:hover{border-color:#b7afa1; background:#fffdf4}
+  .copy-choice:has(input:checked){border-color:var(--ink); background:#fffbe5; box-shadow:0 0 0 1px rgba(43,42,40,.08)}
+  .copy-choice input{margin:3px 0 0; accent-color:var(--ink); flex:0 0 auto}
+  .copy-choice b{display:block; font-size:11.5px; letter-spacing:.01em}
+  .copy-choice small{display:block; margin-top:2px; font-size:10.5px; line-height:1.45; color:var(--muted)}
+  .copy-note{margin:0; font-size:10.5px; line-height:1.5; color:var(--muted)}
+  .copy-note.warn{color:#8a4e2d}
 
   /* ---------- exportar y atajos ---------- */
   .export-options{display:grid; gap:9px}
@@ -475,6 +519,7 @@
   .export-option[data-format="pdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
   .export-option[data-format="hours"] .export-icon{background:#e8eef8; border-color:#b9cbe4; color:#2c4f78; font-size:9.5px}
   .export-option[data-format="hourspdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
+  .export-option[data-format="report"] .export-icon{background:#eef0f9; border-color:#c7cce4; color:#39447a; font-size:7.6px}
   .export-option[data-format="json"] .export-icon{background:#f5f1e7; color:#5d574e}
   .export-name{font-size:12px; font-weight:700; letter-spacing:.02em; align-self:end}
   .export-desc{font-size:10.5px; line-height:1.4; color:var(--muted); align-self:start; margin-top:2px}
@@ -507,6 +552,7 @@
   body.locked .toolbar,
   body.locked #cfgBtn,
   body.locked #importBtn,
+  body.locked #copyPrevBtn,
   body.locked #clearBtn,
   body.locked .add-row,
   body.locked .name-remove,
@@ -547,6 +593,19 @@
     .cfg-range{gap:8px 10px}
     .cfg-range input[type="date"]{width:100%; min-width:0}
     .cfg-range label{flex:1 1 120px}
+    .report-seg{display:flex; width:100%}
+    .report-seg button{flex:1 1 auto; padding:7px 8px; font-size:10.5px}
+    .report-controls{display:grid; grid-template-columns:1fr 1fr; gap:7px; align-items:stretch}
+    .report-fields{grid-column:1 / 3; grid-row:1; flex-basis:auto; width:100%}
+    .report-fields label{flex:1 1 100%}
+    .report-fields input[type="date"], .report-fields input[type="month"]{width:100%}
+    #reportPrev{grid-column:1; grid-row:2; justify-content:center}
+    #reportNext{grid-column:2; grid-row:2; justify-content:center}
+    .report-employee-row{align-items:stretch}
+    .report-select{width:100%}
+    .report-foot{justify-content:stretch}
+    .report-foot .report-foot-spacer{display:none}
+    .report-foot .btn{flex:1 1 auto; justify-content:center}
     .cfg-span{padding-bottom:0}
     .cfg-codes-wrap{border:0; border-radius:0; overflow:visible; background:transparent; box-shadow:none}
     .cfg-codes, .cfg-codes tbody{display:block; width:100%}
@@ -630,6 +689,7 @@
     <label class="btn" id="importBtn" title="Abrir un Excel (.xlsx) exportado desde esta grilla">Importar<input type="file" id="importInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.json,application/json" hidden></label>
     <span class="lock-note" id="lockNote">Solo lectura</span>
     <button class="btn" id="authBtn" type="button" title="Ingresar al panel de control">Panel de control</button>
+    <button class="btn" id="copyPrevBtn" type="button" title="Copiar los turnos del mes anterior">Copiar mes anterior</button>
     <button class="btn ghost-danger" id="clearBtn" type="button">Limpiar mes</button>
   </div>
 </header>
@@ -743,6 +803,11 @@
           <span class="export-name">PDF · A4 horizontal</span>
           <span class="export-desc">Solo la grilla, lista para imprimir o enviar. Sin el resumen de horas.</span>
         </button>
+        <button type="button" class="export-option" data-format="report" id="exportReport">
+          <span class="export-icon">INFORME</span>
+          <span class="export-name">Informe de horas por período</span>
+          <span class="export-desc">Semana, quincena, mes o fechas a fechas, por empleado o para todo el equipo, en PDF o XLSX.</span>
+        </button>
         <button type="button" class="export-option" data-format="hours" id="exportHours">
           <span class="export-icon">HORAS</span>
           <span class="export-name">Horas de los empleados (.xlsx)</span>
@@ -762,6 +827,85 @@
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" id="exportCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="reportModal" hidden>
+  <div class="modal report-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="modal-head">
+      <h2 id="reportTitle">Informe de horas por período</h2>
+      <button type="button" class="modal-close" id="reportClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <section class="cfg-section">
+        <h3>Período</h3>
+        <div class="seg report-seg" id="reportMode" role="group" aria-label="Tipo de período">
+          <button type="button" data-mode="week">Semana</button>
+          <button type="button" data-mode="fortnight">Quincena</button>
+          <button type="button" data-mode="month">Mes</button>
+          <button type="button" data-mode="custom">Personalizado</button>
+        </div>
+        <div class="report-controls">
+          <button type="button" class="mini-btn report-arrow" id="reportPrev" aria-label="Período anterior">‹ Anterior</button>
+          <div class="report-fields">
+            <label id="reportAnchorWrap" hidden>Fecha de referencia<input type="date" id="reportAnchor" min="2024-12-01" max="2027-12-31"></label>
+            <label id="reportMonthWrap" hidden>Mes<input type="month" id="reportMonth" min="2024-12" max="2027-12"></label>
+            <label id="reportFromWrap" hidden>Desde<input type="date" id="reportFrom" min="2024-12-01" max="2027-12-31"></label>
+            <label id="reportToWrap" hidden>Hasta<input type="date" id="reportTo" min="2024-12-01" max="2027-12-31"></label>
+            <span class="cfg-span" id="reportSpan"></span>
+          </div>
+          <button type="button" class="mini-btn report-arrow" id="reportNext" aria-label="Período siguiente">Siguiente ›</button>
+        </div>
+        <p class="cfg-help">Semana de lunes a domingo · Quincena del 1 al 15 o del 16 al último día. También podés abrir meses anteriores: elegí el período y usá «Ver grilla».</p>
+        <p class="cfg-error" id="reportError" role="alert"></p>
+      </section>
+      <section class="cfg-section">
+        <h3>Empleado</h3>
+        <div class="report-employee-row">
+          <select id="reportEmployee" class="report-select" aria-label="Empleado"></select>
+          <span class="cfg-hint" id="reportEmployeeHint">Elegí una persona o todo el equipo.</span>
+        </div>
+      </section>
+      <section class="cfg-section">
+        <h3>Vista previa</h3>
+        <div class="report-preview" id="reportPreview" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="modal-foot report-foot">
+      <button type="button" class="btn" id="reportViewGrid" title="Mostrar este período en la grilla">Ver grilla</button>
+      <span class="report-foot-spacer"></span>
+      <button type="button" class="btn" id="reportCancel">Cancelar</button>
+      <button type="button" class="btn" id="reportExportXlsx">Exportar XLSX</button>
+      <button type="button" class="btn primary" id="reportExportPdf">Exportar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="copyModal" hidden>
+  <div class="modal copy-modal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="modal-head">
+      <h2 id="copyTitle">Copiar turnos del mes anterior</h2>
+      <button type="button" class="modal-close" id="copyClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="copy-lead" id="copyLead"></p>
+      <div class="copy-options" role="radiogroup" aria-label="Forma de copiar">
+        <label class="copy-choice">
+          <input type="radio" name="copyMode" value="fill" checked>
+          <span><b>Completar solo días vacíos</b><small>Respeta lo que ya cargaste en el mes actual y solo copia donde no hay turno ni código.</small></span>
+        </label>
+        <label class="copy-choice">
+          <input type="radio" name="copyMode" value="replace">
+          <span><b>Reemplazar todo el mes</b><small>Borra lo que haya en el mes actual y lo reemplaza por el mes anterior. Si el mes anterior tiene menos días, los días sobrantes quedan vacíos.</small></span>
+        </label>
+      </div>
+      <p class="copy-note" id="copyNote"></p>
+      <p class="cfg-error" id="copyError" role="alert"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="copyCancel">Cancelar</button>
+      <button type="button" class="btn primary" id="copyConfirm">Copiar turnos</button>
     </div>
   </div>
 </div>
@@ -993,6 +1137,31 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const shortcutsBtn = $('#shortcutsBtn');
   const shortcutsModal = $('#shortcutsModal');
   const exportModal = $('#exportModal');
+  const reportModal = $('#reportModal');
+  const reportModeSeg = $('#reportMode');
+  const reportPrevBtn = $('#reportPrev');
+  const reportNextBtn = $('#reportNext');
+  const reportAnchorWrap = $('#reportAnchorWrap');
+  const reportAnchor = $('#reportAnchor');
+  const reportMonthWrap = $('#reportMonthWrap');
+  const reportMonth = $('#reportMonth');
+  const reportFromWrap = $('#reportFromWrap');
+  const reportFrom = $('#reportFrom');
+  const reportToWrap = $('#reportToWrap');
+  const reportTo = $('#reportTo');
+  const reportSpan = $('#reportSpan');
+  const reportError = $('#reportError');
+  const reportEmployee = $('#reportEmployee');
+  const reportPreview = $('#reportPreview');
+  const reportViewGrid = $('#reportViewGrid');
+  const reportExportXlsx = $('#reportExportXlsx');
+  const reportExportPdf = $('#reportExportPdf');
+  const copyModal = $('#copyModal');
+  const copyPrevBtn = $('#copyPrevBtn');
+  const copyLead = $('#copyLead');
+  const copyNote = $('#copyNote');
+  const copyError = $('#copyError');
+  const copyConfirm = $('#copyConfirm');
   const authBtn = $('#authBtn');
   const authModal = $('#authModal');
   const authClose = $('#authClose');
@@ -1212,6 +1381,12 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let canEdit = false;
   let fbPublicVersion = 0;
   let fbPublicPollTimer = null;
+  const REPORT_MAX_DAYS = 366;
+  let reportMode = 'month';
+  let reportMonthKey = '';
+  let reportAnchorIso = '';
+  let reportEmployeeId = '';
+  let copySource = null;
 
   function applyEditMode(on){
     const next = !!on;
@@ -1538,14 +1713,19 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       nextBtn.title = 'Mes siguiente';
     }
     clearBtn.textContent = isRange ? 'Limpiar período' : 'Limpiar mes';
+    if (copyPrevBtn){
+      copyPrevBtn.disabled = isRange;
+      copyPrevBtn.title = isRange ? 'Cambiá a vista mensual para copiar el mes anterior' : 'Copiar los turnos del mes anterior';
+    }
     document.title = isRange && state.range
       ? `Grilla de turnos DPSAT · ${formatDmy(state.range.from)} al ${formatDmy(state.range.to)}`
       : `Grilla de turnos DPSAT · ${MONTH_NAMES[state.month-1]} ${state.year}`;
   }
 
-  function hoursSummaryFor(cal){
+  function hoursSummaryFor(cal, employeeId){
     const map = makeStatsMap();
-    const rows = state.employees.map(emp => {
+    const emps = employeeId ? state.employees.filter(emp => emp.id === employeeId) : state.employees;
+    const rows = emps.map(emp => {
       let day = 0, night = 0, total = 0;
       const detail = [];
       for (const d of cal.days){
@@ -1560,7 +1740,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       return { name: emp.name, day, night, total, detail };
     });
     const totals = rows.reduce((a, r) => ({ day: a.day + r.day, night: a.night + r.night, total: a.total + r.total }), { day: 0, night: 0, total: 0 });
-    return { rows, totals };
+    return { rows, totals, single: !!employeeId };
   }
 
   function renderHours(cal){
@@ -2159,6 +2339,11 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function openConfig(){
     if (!popover.hidden) closePopover();
+    if (!exportModal.hidden) closeExport();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
+    if (!authModal.hidden) return;
     draftMode = state.periodMode;
     cfgError.textContent = '';
     const r = (state.periodMode === 'range' && state.range) ? state.range : monthDefaultRange();
@@ -2179,8 +2364,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function closeConfig(){
     cfgModal.hidden = true;
-    if (!exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden) return;
-    document.body.classList.remove('modal-open');
+    syncModalOpen();
   }
 
   function applyConfig(){
@@ -2356,10 +2540,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     toast('JSON exportado');
   }
 
-  async function buildHoursExcelBuffer(){
+  async function buildHoursExcelBuffer(options){
     if (!window.ExcelJS) throw new Error('exceljs');
-    const cal = currentCalendar();
-    const { rows, totals } = hoursSummaryFor(cal);
+    const opts = options || {};
+    const cal = opts.cal || currentCalendar();
+    const employeeId = opts.employeeId || '';
+    const { rows, totals, single } = hoursSummaryFor(cal, employeeId);
+    const empName = single ? ((state.employees.find(e => e.id === employeeId) || {}).name || 'Empleado') : '';
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Grilla de turnos DPSAT';
     wb.created = new Date();
@@ -2374,6 +2561,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const box = borderBox('thin');
     const periodText = 'Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso);
     const nightText = 'Horario nocturno: ' + state.nightStart + ' a ' + state.nightEnd + ' · Solo suman los códigos horarios configurados.';
+    const scopeText = single ? 'Empleado: ' + empName : 'Todos los empleados';
 
     // Hoja resumen
     const ws = wb.addWorksheet('Horas', {
@@ -2384,7 +2572,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const totalCols = 4;
     ws.mergeCells(1, 1, 1, totalCols);
     const title = ws.getCell(1, 1);
-    title.value = 'HORAS DE LOS EMPLEADOS';
+    title.value = single ? 'HORAS DEL EMPLEADO' : 'HORAS DE LOS EMPLEADOS';
     title.font = titleFont;
     title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } };
     title.alignment = { horizontal: 'center', vertical: 'middle' };
@@ -2399,7 +2587,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     ws.mergeCells(3, 1, 3, totalCols);
     const ncell = ws.getCell(3, 1);
-    ncell.value = nightText;
+    ncell.value = nightText + ' · ' + scopeText;
     ncell.font = smallFont;
     ncell.alignment = { horizontal: 'left', vertical: 'middle' };
     ws.getRow(3).height = 18;
@@ -2436,7 +2624,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     const totalRow = r;
     const totalLabel = ws.getCell(totalRow, 1);
-    totalLabel.value = 'Total equipo';
+    totalLabel.value = single ? 'Total' : 'Total equipo';
     totalLabel.font = boldFont;
     totalLabel.border = box;
     totalLabel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
@@ -2537,20 +2725,23 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   }
 
-  function buildHoursPdfBytes(){
-    const cal = currentCalendar();
-    const { rows, totals } = hoursSummaryFor(cal);
+  function buildHoursPdfBytes(options){
+    const opts = options || {};
+    const cal = opts.cal || currentCalendar();
+    const employeeId = opts.employeeId || '';
+    const { rows, totals, single } = hoursSummaryFor(cal, employeeId);
+    const empName = single ? ((state.employees.find(e => e.id === employeeId) || {}).name || 'Empleado') : '';
     const pageW = 595.28, pageH = 841.89, margin = 36;
     const tableW = pageW - margin * 2;
     const colW = [tableW - 3 * 82, 82, 82, 82];
     const colX = [margin, margin + colW[0], margin + colW[0] + colW[1], margin + colW[0] + colW[1] + colW[2]];
-    const tableTop = 94;
+    const tableTop = 112;
     const headerH = 22;
     const rowH = 22;
     const footerLimit = pageH - 38;
     const rowsPerPage = Math.max(1, Math.floor((footerLimit - (tableTop + headerH)) / rowH));
     const allRows = rows.map(r => ({ name: r.name, day: fmtHours(r.day), night: fmtHours(r.night), total: fmtHours(r.total), isTotal: false }));
-    allRows.push({ name: 'Total equipo', day: fmtHours(totals.day), night: fmtHours(totals.night), total: fmtHours(totals.total), isTotal: true });
+    allRows.push({ name: single ? 'Total' : 'Total equipo', day: fmtHours(totals.day), night: fmtHours(totals.night), total: fmtHours(totals.total), isTotal: true });
     const pageCount = Math.max(1, Math.ceil(allRows.length / rowsPerPage));
     const pages = [];
 
@@ -2595,11 +2786,12 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
       // Encabezado
       rectFill(margin, margin, tableW, 34, dark);
-      text('RESUMEN DE HORAS DE LOS EMPLEADOS', margin, margin + 22, 14, true, white, 'center', tableW);
+      text(single ? 'RESUMEN DE HORAS DEL EMPLEADO' : 'RESUMEN DE HORAS DE LOS EMPLEADOS', margin, margin + 22, 14, true, white, 'center', tableW);
       const period = 'Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso);
       const night = 'Nocturno: ' + state.nightStart + ' a ' + state.nightEnd;
       text(period, margin, margin + 51, 8.5, false, dark, 'left', 0);
       text(night, margin, margin + 51, 8.5, false, muted, 'right', tableW);
+      text(single ? 'Empleado: ' + empName : 'Todos los empleados', margin, margin + 65, 9, true, dark, 'left', tableW);
 
       // Tabla
       rectFill(margin, tableTop, tableW, headerH, headerBg);
@@ -2671,6 +2863,356 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       console.error(err);
       alert('No se pudo generar el resumen en PDF. Probá de nuevo.');
     }
+  }
+
+
+  /* ---------- informe de horas por período ---------- */
+  function reportMonthRange(key){
+    if (!/^\d{4}-\d{2}$/.test(key || '')) return null;
+    const [y, m] = key.split('-').map(Number);
+    if (!(m >= 1 && m <= 12)) return null;
+    const last = new Date(y, m, 0).getDate();
+    return { from: key + '-01', to: key + '-' + pad(last) };
+  }
+
+  function shiftReportMonthKey(key, delta){
+    const [y, m] = key.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+
+  function reportSlug(str){
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'empleado';
+  }
+
+  function getReportRange(){
+    if (reportMode === 'month'){
+      return reportMonthRange(reportMonth.value || reportMonthKey);
+    }
+    if (reportMode === 'custom'){
+      return { from: reportFrom.value, to: reportTo.value };
+    }
+    const anchor = reportAnchor.value || reportAnchorIso;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(anchor || '')) return null;
+    if (reportMode === 'week'){
+      const d = dateFromIso(anchor);
+      const wd = (d.getDay() + 6) % 7;
+      const from = addDaysIso(anchor, -wd);
+      return { from, to: addDaysIso(from, 6) };
+    }
+    if (reportMode === 'fortnight'){
+      const d = dateFromIso(anchor);
+      const y = d.getFullYear(), m = d.getMonth() + 1;
+      if (d.getDate() <= 15) return { from: y + '-' + pad(m) + '-01', to: y + '-' + pad(m) + '-15' };
+      const last = new Date(y, m, 0).getDate();
+      return { from: y + '-' + pad(m) + '-16', to: y + '-' + pad(m) + '-' + pad(last) };
+    }
+    return null;
+  }
+
+  function getReportSelection(){
+    const r = getReportRange();
+    if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(r.to || '')){
+      return { valid: false, error: 'Completá el período del informe.' };
+    }
+    if (r.to < r.from) return { valid: false, error: 'La fecha "Hasta" debe ser igual o posterior a "Desde".' };
+    if (r.from < RANGE_LIMITS.min || r.to > RANGE_LIMITS.max){
+      return { valid: false, error: 'Las fechas deben estar entre el 01/12/2024 y el 31/12/2027.' };
+    }
+    const span = daysInclusive(r.from, r.to);
+    if (span < 1 || span > REPORT_MAX_DAYS){
+      return { valid: false, error: 'El informe admite hasta ' + REPORT_MAX_DAYS + ' días (elegiste ' + span + ').' };
+    }
+    return { valid: true, from: r.from, to: r.to, span, cal: buildCalendarRange(r.from, r.to) };
+  }
+
+  function fillReportEmployees(){
+    const prev = reportEmployeeId;
+    reportEmployee.innerHTML = '<option value="">Todos los empleados</option>' +
+      state.employees.map(emp => '<option value="' + esc(emp.id) + '">' + esc(emp.name) + '</option>').join('');
+    if (prev && state.employees.some(emp => emp.id === prev)){
+      reportEmployee.value = prev;
+    } else {
+      reportEmployee.value = '';
+      reportEmployeeId = '';
+    }
+  }
+
+  function renderReport(){
+    reportModeSeg.querySelectorAll('button').forEach(btn => {
+      const active = btn.dataset.mode === reportMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    reportAnchorWrap.hidden = !(reportMode === 'week' || reportMode === 'fortnight');
+    reportMonthWrap.hidden = reportMode !== 'month';
+    reportFromWrap.hidden = reportMode !== 'custom';
+    reportToWrap.hidden = reportMode !== 'custom';
+    reportPrevBtn.disabled = reportMode === 'custom';
+    reportNextBtn.disabled = reportMode === 'custom';
+    reportPrevBtn.title = reportMode === 'custom' ? 'En personalizado usá Desde y Hasta' : 'Período anterior';
+    reportNextBtn.title = reportPrevBtn.title;
+
+    const sel = getReportSelection();
+    reportError.textContent = sel.valid ? '' : (sel.error || 'Revisá el período.');
+    reportSpan.textContent = sel.valid
+      ? formatDmy(sel.from) + ' → ' + formatDmy(sel.to) + ' · ' + sel.span + (sel.span === 1 ? ' día' : ' días')
+      : '';
+    reportViewGrid.disabled = !sel.valid;
+    reportExportXlsx.disabled = !sel.valid;
+    reportExportPdf.disabled = !sel.valid;
+
+    if (!sel.valid){
+      reportPreview.innerHTML = '<p class="report-empty">Elegí un período válido para ver el resumen de horas.</p>';
+      return;
+    }
+
+    const employeeId = reportEmployee.value || '';
+    reportEmployeeId = employeeId;
+    const emp = employeeId ? state.employees.find(e => e.id === employeeId) : null;
+    const { rows, totals, single } = hoursSummaryFor(sel.cal, employeeId);
+    const scope = single ? ('Empleado: ' + (emp ? emp.name : 'Seleccionado')) : 'Todos los empleados';
+    const cellNum = (mins) => '<td class="num' + (mins ? '' : ' zero') + '">' + fmtHours(mins) + '</td>';
+    const body = rows.length
+      ? rows.map(r => '<tr><td>' + esc(r.name) + '</td>' + cellNum(r.day) + cellNum(r.night) + cellNum(r.total) + '</tr>').join('')
+      : '<tr><td colspan="4" class="zero">Sin personas en la grilla.</td></tr>';
+    reportPreview.innerHTML =
+      '<div class="report-preview-head">' +
+      '<span class="report-preview-title">Horas del período</span>' +
+      '<span class="report-preview-range">' + esc(formatDmy(sel.from) + ' → ' + formatDmy(sel.to)) + '</span>' +
+      '<span class="report-preview-scope">' + esc(scope) + '</span>' +
+      '</div>' +
+      '<table class="hours-table" aria-label="Vista previa de horas">' +
+      '<thead><tr><th>Empleado</th><th>Diurnas</th><th>Nocturnas</th><th>Total</th></tr></thead>' +
+      '<tbody>' + body +
+      '<tr class="total"><td>' + (single ? 'Total' : 'Total equipo') + '</td>' + cellNum(totals.day) + cellNum(totals.night) + cellNum(totals.total) + '</tr>' +
+      '</tbody></table>';
+  }
+
+  function defaultReportAnchor(monthKey){
+    const t = new Date();
+    const isoToday = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+    if (isoToday.slice(0, 7) === monthKey) return isoToday;
+    return monthKey + '-15';
+  }
+
+  function openReport(){
+    if (!popover.hidden) closePopover();
+    if (!cfgModal.hidden) closeConfig();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    if (!copyModal.hidden) closeCopy();
+    if (!authModal.hidden) fbCloseAuth();
+
+    const isRange = state.periodMode === 'range' && state.range;
+    const monthKey = isRange ? state.range.to.slice(0, 7) : state.year + '-' + pad(state.month);
+    reportMonthKey = monthKey;
+    reportAnchorIso = defaultReportAnchor(monthKey);
+    reportMonth.value = monthKey;
+    reportAnchor.value = reportAnchorIso;
+    const initialRange = isRange ? state.range : reportMonthRange(monthKey);
+    reportFrom.value = initialRange.from;
+    reportTo.value = initialRange.to;
+    reportMode = isRange ? 'custom' : 'month';
+    fillReportEmployees();
+    reportModal.hidden = false;
+    document.body.classList.add('modal-open');
+    renderReport();
+  }
+
+  function closeReport(){
+    reportModal.hidden = true;
+    syncModalOpen();
+  }
+
+  function stepReport(dir){
+    if (reportMode === 'custom') return;
+    if (reportMode === 'month'){
+      const cur = reportMonth.value || reportMonthKey;
+      if (!/^\d{4}-\d{2}$/.test(cur)) return;
+      const nxt = shiftReportMonthKey(cur, dir);
+      if (nxt < RANGE_LIMITS.min.slice(0, 7) || nxt > RANGE_LIMITS.max.slice(0, 7)) return;
+      reportMonthKey = nxt;
+      reportMonth.value = nxt;
+    } else if (reportMode === 'week'){
+      const cur = reportAnchor.value || reportAnchorIso;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cur)) return;
+      const nxt = addDaysIso(cur, 7 * dir);
+      if (nxt < RANGE_LIMITS.min || nxt > RANGE_LIMITS.max) return;
+      reportAnchorIso = nxt;
+      reportAnchor.value = nxt;
+    } else if (reportMode === 'fortnight'){
+      const cur = reportAnchor.value || reportAnchorIso;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cur)) return;
+      const d = dateFromIso(cur);
+      let target;
+      if (dir < 0){
+        if (d.getDate() > 15) target = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-01';
+        else {
+          const p = new Date(d.getFullYear(), d.getMonth() - 1, 16);
+          target = p.getFullYear() + '-' + pad(p.getMonth() + 1) + '-16';
+        }
+      } else {
+        if (d.getDate() <= 15) target = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-16';
+        else {
+          const p = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+          target = p.getFullYear() + '-' + pad(p.getMonth() + 1) + '-01';
+        }
+      }
+      if (target < RANGE_LIMITS.min || target > RANGE_LIMITS.max) return;
+      reportAnchorIso = target;
+      reportAnchor.value = target;
+    }
+    renderReport();
+  }
+
+  function reportFileName(ext){
+    const sel = getReportSelection();
+    if (!sel.valid) return null;
+    const emp = reportEmployeeId ? state.employees.find(e => e.id === reportEmployeeId) : null;
+    const suffix = emp ? '-' + reportSlug(emp.name) : '-todos';
+    return 'informe-horas-' + sel.from + '_' + sel.to + suffix + '.' + ext;
+  }
+
+  async function exportReportXlsx(){
+    const sel = getReportSelection();
+    if (!sel.valid) return;
+    try {
+      const buf = await buildHoursExcelBuffer({ cal: sel.cal, employeeId: reportEmployeeId });
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlob(blob, reportFileName('xlsx') || ('informe-horas-' + sel.from + '_' + sel.to + '.xlsx'));
+      toast('Informe exportado');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el informe en XLSX. Probá de nuevo.');
+    }
+  }
+
+  function exportReportPdf(){
+    const sel = getReportSelection();
+    if (!sel.valid) return;
+    try {
+      const bytes = buildHoursPdfBytes({ cal: sel.cal, employeeId: reportEmployeeId });
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), reportFileName('pdf') || ('informe-horas-' + sel.from + '_' + sel.to + '.pdf'));
+      toast('Informe PDF exportado');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el informe en PDF. Probá de nuevo.');
+    }
+  }
+
+  function openReportInGrid(){
+    const sel = getReportSelection();
+    if (!sel.valid) return;
+    const monthRange = reportMonthRange(sel.from.slice(0, 7));
+    const monthYear = Number(sel.from.slice(0, 4));
+    const isFullMonth = monthRange && YEARS.includes(monthYear) && sel.from === monthRange.from && sel.to === monthRange.to;
+    if (isFullMonth){
+      state.periodMode = 'month';
+      state.range = null;
+      state.year = Number(sel.from.slice(0, 4));
+      state.month = Number(sel.from.slice(5, 7));
+    } else {
+      if (sel.span > RANGE_LIMITS.maxDays){
+        alert('La grilla admite hasta ' + RANGE_LIMITS.maxDays + ' días. Para ver este informe en la grilla, elegí un período más corto o un mes completo.');
+        return;
+      }
+      state.periodMode = 'range';
+      state.range = { from: sel.from, to: sel.to };
+      const d = dateFromIso(sel.to);
+      state.year = d.getFullYear();
+      state.month = d.getMonth() + 1;
+    }
+    saveNow();
+    render();
+    closeReport();
+    toast('Mostrando la grilla del período');
+  }
+
+  /* ---------- copiar turnos del mes anterior ---------- */
+  function previousMonth(y, m){
+    return m === 1 ? { year: y - 1, month: 12 } : { year: y, month: m - 1 };
+  }
+  function monthPrefix(y, m){ return y + '-' + pad(m) + '-'; }
+  function monthNameYear(y, m){ return MONTH_NAMES[m - 1] + ' ' + y; }
+  function monthRecordCount(y, m){
+    const prefix = monthPrefix(y, m);
+    let count = 0;
+    state.employees.forEach(emp => {
+      Object.keys(emp.days).forEach(date => {
+        if (date.startsWith(prefix)) count++;
+      });
+    });
+    return count;
+  }
+
+  function openCopy(){
+    if (!canEdit || state.periodMode === 'range') return;
+    if (!popover.hidden) closePopover();
+    if (!cfgModal.hidden) closeConfig();
+    if (!exportModal.hidden) closeExport();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!authModal.hidden) fbCloseAuth();
+    const src = previousMonth(state.year, state.month);
+    const dst = { year: state.year, month: state.month };
+    const count = monthRecordCount(src.year, src.month);
+    copySource = { src, dst, count };
+    copyLead.innerHTML = 'Se van a copiar los turnos y códigos de <b>' + esc(monthNameYear(src.year, src.month)) + '</b> a <b>' + esc(monthNameYear(dst.year, dst.month)) + '</b>.';
+    const fill = copyModal.querySelector('input[name="copyMode"][value="fill"]');
+    if (fill) fill.checked = true;
+    copyConfirm.disabled = count === 0;
+    copyNote.classList.toggle('warn', count === 0);
+    copyNote.textContent = count === 0
+      ? 'No hay turnos cargados en ' + monthNameYear(src.year, src.month) + '. Cargá el mes anterior antes de copiar.'
+      : 'Hay ' + count + (count === 1 ? ' día cargado' : ' días cargados') + ' en ' + monthNameYear(src.year, src.month) + '. El cambio se puede deshacer con Ctrl+Z.';
+    copyError.textContent = '';
+    copyModal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeCopy(){
+    copyModal.hidden = true;
+    syncModalOpen();
+  }
+
+  function applyCopyPrevious(){
+    if (!copySource) return;
+    if (!canEdit){ closeCopy(); return; }
+    const modeInput = copyModal.querySelector('input[name="copyMode"]:checked');
+    const mode = modeInput ? modeInput.value : 'fill';
+    const { src, dst, count } = copySource;
+    if (!count){ closeCopy(); return; }
+    const srcPrefix = monthPrefix(src.year, src.month);
+    const dstPrefix = monthPrefix(dst.year, dst.month);
+    const srcDays = new Date(src.year, src.month, 0).getDate();
+    const dstDays = new Date(dst.year, dst.month, 0).getDate();
+    let copied = 0;
+    pushUndo();
+    state.employees.forEach(emp => {
+      if (mode === 'replace'){
+        Object.keys(emp.days).forEach(k => { if (k.startsWith(dstPrefix)) delete emp.days[k]; });
+      }
+      const sources = [];
+      for (let day = 1; day <= srcDays && day <= dstDays; day++){
+        const rec = emp.days[srcPrefix + pad(day)];
+        if (rec && (rec.t || rec.c)) sources.push({ day, rec: { ...rec } });
+      }
+      sources.forEach(({ day, rec }) => {
+        const dstDate = dstPrefix + pad(day);
+        if (mode === 'fill'){
+          const cur = emp.days[dstDate];
+          if (cur && (cur.t || cur.c)) return;
+        }
+        emp.days[dstDate] = rec;
+        copied++;
+      });
+    });
+    saveNow();
+    render();
+    closeCopy();
+    if (copied) toast(mode === 'replace' ? ('Mes reemplazado · ' + copied + (copied === 1 ? ' día copiado' : ' días copiados')) : ('Turnos copiados · ' + copied + (copied === 1 ? ' día completado' : ' días completados')));
+    else toast('No había días vacíos para completar');
   }
 
   function exportSheetTitle(cal){
@@ -3304,17 +3846,24 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   }
 
+  function syncModalOpen(){
+    const any = [cfgModal, exportModal, shortcutsModal, authModal, reportModal, copyModal].some(m => m && !m.hidden);
+    document.body.classList.toggle('modal-open', any);
+  }
+
   function openExport(){
     if (!popover.hidden) closePopover();
     if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
+    if (!authModal.hidden) return;
     exportModal.hidden = false;
     document.body.classList.add('modal-open');
   }
 
   function closeExport(){
     exportModal.hidden = true;
-    if (configModalOpen() || !shortcutsModal.hidden || !authModal.hidden) return;
-    document.body.classList.remove('modal-open');
+    syncModalOpen();
   }
 
   function configModalOpen(){ return !cfgModal.hidden; }
@@ -3339,6 +3888,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function openShortcuts(){
     if (!popover.hidden) closePopover();
     if (!exportModal.hidden) closeExport();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
+    if (!cfgModal.hidden) closeConfig();
+    if (!authModal.hidden) return;
     renderShortcutCodeGrid();
     shortcutsModal.hidden = false;
     document.body.classList.add('modal-open');
@@ -3346,8 +3899,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function closeShortcuts(){
     shortcutsModal.hidden = true;
-    if (configModalOpen() || !exportModal.hidden || !authModal.hidden) return;
-    document.body.classList.remove('modal-open');
+    syncModalOpen();
   }
 
 
@@ -3402,6 +3954,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!cfgModal.hidden) closeConfig();
     if (!exportModal.hidden) closeExport();
     if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
     if (selectionMode) exitSelection();
     window.print();
   });
@@ -3416,6 +3970,52 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportPdf').addEventListener('click', () => { closeExport(); exportPdf(); });
   $('#exportHours').addEventListener('click', () => { closeExport(); exportHours(); });
   $('#exportHoursPdf').addEventListener('click', () => { closeExport(); exportHoursPdf(); });
+  $('#exportReport').addEventListener('click', () => { closeExport(); openReport(); });
+
+  /* informe de horas */
+  reportModeSeg.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.mode === reportMode) return;
+      const current = getReportSelection();
+      reportMode = btn.dataset.mode;
+      if (current.valid){
+        if (reportMode === 'custom'){
+          reportFrom.value = current.from;
+          reportTo.value = current.to;
+        } else if (reportMode === 'month'){
+          reportMonthKey = current.from.slice(0, 7);
+          reportMonth.value = reportMonthKey;
+        } else {
+          reportAnchorIso = current.from;
+          reportAnchor.value = reportAnchorIso;
+        }
+      }
+      renderReport();
+    });
+  });
+  reportPrevBtn.addEventListener('click', () => stepReport(-1));
+  reportNextBtn.addEventListener('click', () => stepReport(1));
+  reportAnchor.addEventListener('change', () => { reportAnchorIso = reportAnchor.value; renderReport(); });
+  reportMonth.addEventListener('change', () => { reportMonthKey = reportMonth.value; renderReport(); });
+  reportFrom.addEventListener('change', () => renderReport());
+  reportTo.addEventListener('change', () => renderReport());
+  reportEmployee.addEventListener('change', () => { reportEmployeeId = reportEmployee.value; renderReport(); });
+  $('#reportClose').addEventListener('click', closeReport);
+  $('#reportCancel').addEventListener('click', closeReport);
+  reportModal.addEventListener('pointerdown', (e) => { if (e.target === reportModal) closeReport(); });
+  reportViewGrid.addEventListener('click', openReportInGrid);
+  reportExportXlsx.addEventListener('click', exportReportXlsx);
+  reportExportPdf.addEventListener('click', exportReportPdf);
+
+  /* copiar mes anterior */
+  copyPrevBtn.addEventListener('click', openCopy);
+  $('#copyClose').addEventListener('click', closeCopy);
+  $('#copyCancel').addEventListener('click', closeCopy);
+  copyModal.addEventListener('pointerdown', (e) => { if (e.target === copyModal) closeCopy(); });
+  copyConfirm.addEventListener('click', applyCopyPrevious);
+  copyModal.querySelectorAll('input[name="copyMode"]').forEach(inp => {
+    inp.addEventListener('change', () => { copyError.textContent = ''; });
+  });
 
   $('#undoBtn').addEventListener('click', undoLast);
   $('#shortcutsBtn').addEventListener('click', openShortcuts);
@@ -3475,13 +4075,15 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (!cfgModal.hidden){ closeConfig(); return; }
       if (!exportModal.hidden){ closeExport(); return; }
       if (!shortcutsModal.hidden){ closeShortcuts(); return; }
+      if (!reportModal.hidden){ closeReport(); return; }
+      if (!copyModal.hidden){ closeCopy(); return; }
       if (!popover.hidden){ closePopover(); return; }
       if (selectionMode){ exitSelection(); return; }
       if (activeCode !== null){ activeCode = null; updateBrushUI(); updateSelectionUI(); }
       return;
     }
     if (!canEdit) return;
-    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden) return;
+    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden || !reportModal.hidden || !copyModal.hidden) return;
     if (isTypingTarget(e.target)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
@@ -3686,6 +4288,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!cfgModal.hidden) closeConfig();
     if (!exportModal.hidden) closeExport();
     if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
     fbRenderAuthView(view);
     authModal.hidden = false;
     document.body.classList.add('modal-open');
@@ -3695,7 +4299,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function fbCloseAuth(){
     if (fbAuthForce) return;
     authModal.hidden = true;
-    if (cfgModal.hidden && exportModal.hidden && shortcutsModal.hidden) document.body.classList.remove('modal-open');
+    syncModalOpen();
   }
 
   function fbApplyRemoteState(parsed, version){
@@ -4023,7 +4627,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     applyEditMode(false);
     fbUpdateAuthButton();
     authModal.hidden = true;
-    document.body.classList.remove('modal-open');
+    syncModalOpen();
     if (fbConfig){
       fbSetSync(null, '');
       fbPublicVersion = 0;
@@ -4179,7 +4783,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     fbStorageRemove(FB_SESSION_KEY);
     fbSession = null;
     authModal.hidden = true;
-    document.body.classList.remove('modal-open');
+    syncModalOpen();
     syncStatus.hidden = !fbConfig;
     fbUpdateAuthButton();
     if (!fbConfig){
