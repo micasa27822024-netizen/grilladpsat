@@ -519,6 +519,7 @@
   .export-option[data-format="pdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
   .export-option[data-format="hours"] .export-icon{background:#e8eef8; border-color:#b9cbe4; color:#2c4f78; font-size:9.5px}
   .export-option[data-format="hourspdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
+  .export-option[data-format="exec"] .export-icon{background:#eef6ee; border-color:#bfd6bf; color:#355c35; font-size:7.8px}
   .export-option[data-format="report"] .export-icon{background:#eef0f9; border-color:#c7cce4; color:#39447a; font-size:7.6px}
   .export-option[data-format="grid"] .export-icon{background:#fffbe0; border-color:#dfd98b; color:#5d5523; font-size:7.8px}
   .export-option[data-format="json"] .export-icon{background:#f5f1e7; color:#5d574e}
@@ -538,7 +539,21 @@
     font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap;
   }
   .modal-back:hover{border-color:var(--ink); color:var(--ink); background:#fffbe5}
+  .exec-summary-modal{max-width:760px}
+  .exec-lead{margin:0; font-size:11.5px; line-height:1.55; color:var(--ink-2)}
+  .exec-lead b{color:var(--ink)}
+  .exec-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+  .exec-kpi{border:1px solid #e1dbcf; border-radius:11px; padding:10px 12px; background:#fbfaf7; min-width:0}
+  .exec-kpi span{display:block; font-size:8.5px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+  .exec-kpi b{display:block; font-size:17px; line-height:1.15; margin-top:4px; white-space:normal; overflow-wrap:anywhere}
+  .exec-kpi small{display:block; font-size:9.5px; color:var(--muted); margin-top:3px; line-height:1.3; white-space:normal; overflow-wrap:anywhere}
+  .exec-preview{overflow-x:auto}
+  .exec-preview .hours-table{width:100%; flex:none; font-size:11px}
+  .exec-preview .rank{color:var(--muted); font-weight:600}
+  .exec-preview tr.top td{background:#fffbe0}
   .grid-report-modal{max-width:620px}
+  .grid-report-mode{margin-bottom:10px}
+  .grid-report-dates{margin-top:10px}
   .grid-report-preview{border:1px solid #e1dbcf; border-radius:12px; padding:12px 14px; background:#fbfaf7; display:grid; gap:5px}
   .grid-report-preview b{font-size:12.5px}
   .grid-report-preview span{font-size:10.5px; color:var(--muted); line-height:1.45}
@@ -624,6 +639,14 @@
     #reportNext{grid-column:2; grid-row:2; justify-content:center}
     .report-employee-row{align-items:stretch}
     .report-select{width:100%}
+    .exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .exec-kpi b{font-size:15px}
+    .exec-preview .hours-table th:nth-child(3),
+    .exec-preview .hours-table td:nth-child(3),
+    .exec-preview .hours-table th:nth-child(4),
+    .exec-preview .hours-table td:nth-child(4){display:none}
+    .exec-preview .hours-table{font-size:10.5px}
+    .exec-preview .hours-table th, .exec-preview .hours-table td{padding:4px 5px}
     .report-foot{justify-content:stretch}
     .report-foot .report-foot-spacer{display:none}
     .report-foot .btn{flex:1 1 auto; justify-content:center}
@@ -825,20 +848,20 @@
           <button type="button" class="export-option export-category" data-format="grid" id="exportCategoryGrid">
             <span class="export-icon">GRILLA</span>
             <span class="export-name">Exportar grilla</span>
-            <span class="export-desc">Excel, PDF, JSON o la grilla de un mes anterior.</span>
+            <span class="export-desc">Excel, PDF, JSON o la grilla de un mes o rango de fechas anterior.</span>
             <span class="export-chevron" aria-hidden="true">›</span>
           </button>
           <button type="button" class="export-option export-category" data-format="hours" id="exportCategoryHours">
             <span class="export-icon">HORAS</span>
             <span class="export-name">Exportar horas de empleados</span>
-            <span class="export-desc">Informe por período, resumen en XLSX o resumen en PDF.</span>
+            <span class="export-desc">Informe por período, resumen ejecutivo, resumen en XLSX o resumen en PDF.</span>
             <span class="export-chevron" aria-hidden="true">›</span>
           </button>
         </div>
       </div>
 
       <div class="export-view" id="exportGridView" hidden>
-        <p class="cfg-help">Se exporta el período que estás viendo. Para una grilla de un mes anterior, usá «Informe de grilla por período».</p>
+        <p class="cfg-help">Se exporta el período que estás viendo. Para una grilla de un mes o rango de fechas anterior, usá «Informe de grilla por período».</p>
         <div class="export-options">
           <button type="button" class="export-option" data-format="xlsx" id="exportXlsx">
             <span class="export-icon">XLSX</span>
@@ -858,7 +881,7 @@
           <button type="button" class="export-option" data-format="report" id="exportGridReport">
             <span class="export-icon">INFORME</span>
             <span class="export-name">Informe de grilla por período</span>
-            <span class="export-desc">Elegí un mes anterior con datos cargados y exportá esa grilla en XLSX o PDF.</span>
+            <span class="export-desc">Elegí un mes o un rango de fechas y exportá esa grilla en XLSX o PDF.</span>
           </button>
         </div>
       </div>
@@ -870,6 +893,11 @@
             <span class="export-icon">INFORME</span>
             <span class="export-name">Informe de horas por período</span>
             <span class="export-desc">Semana, quincena, mes o fechas a fechas, por empleado o para todo el equipo, en PDF o XLSX.</span>
+          </button>
+          <button type="button" class="export-option" data-format="exec" id="exportExecSummary">
+            <span class="export-icon">EJEC.</span>
+            <span class="export-name">Resumen ejecutivo · horas por empleado</span>
+            <span class="export-desc">Totales por persona del período, ordenados de mayor a menor y con su participación sobre el total del equipo. En PDF o XLSX.</span>
           </button>
           <button type="button" class="export-option" data-format="hours" id="exportHours">
             <span class="export-icon">XLSX</span>
@@ -949,12 +977,20 @@
     </div>
     <div class="modal-body">
       <section class="cfg-section">
-        <h3>Mes a exportar</h3>
-        <div class="report-employee-row">
+        <h3>Período a exportar</h3>
+        <div class="seg report-seg grid-report-mode" id="gridReportMode" role="group" aria-label="Tipo de período">
+          <button type="button" data-mode="month">Mes</button>
+          <button type="button" data-mode="custom">Fechas personalizadas</button>
+        </div>
+        <div class="report-employee-row" id="gridReportMonthRow">
           <select id="gridReportMonth" class="report-select" aria-label="Mes a exportar"></select>
           <span class="cfg-hint">Se listan el mes visible y los meses anteriores con datos cargados.</span>
         </div>
-        <p class="cfg-help">Exporta la grilla completa del mes elegido, con turnos, códigos, fines de semana y feriados. Primero podés revisarla en pantalla con «Ver grilla» y después descargarla.</p>
+        <div class="report-fields grid-report-dates" id="gridReportCustomRow" hidden>
+          <label>Desde<input type="date" id="gridReportFrom" min="2024-12-01" max="2027-12-31"></label>
+          <label>Hasta<input type="date" id="gridReportTo" min="2024-12-01" max="2027-12-31"></label>
+        </div>
+        <p class="cfg-help">Exporta la grilla completa del mes o del rango de fechas elegido, con turnos, códigos, fines de semana y feriados. El rango personalizado admite hasta 62 días. Primero podés revisarla en pantalla con «Ver grilla» y después descargarla.</p>
       </section>
       <section class="cfg-section">
         <h3>Vista previa</h3>
@@ -968,6 +1004,29 @@
       <button type="button" class="btn" id="gridReportCancel">Cancelar</button>
       <button type="button" class="btn" id="gridReportXlsx">Exportar XLSX</button>
       <button type="button" class="btn primary" id="gridReportPdf">Exportar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="execSummaryModal" hidden>
+  <div class="modal exec-summary-modal" role="dialog" aria-modal="true" aria-labelledby="execSummaryTitle">
+    <div class="modal-head">
+      <h2 id="execSummaryTitle">Resumen ejecutivo de horas</h2>
+      <button type="button" class="modal-close" id="execSummaryClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="exec-lead" id="execSummaryLead"></p>
+      <div class="exec-kpis" id="execSummaryKpis"></div>
+      <section class="cfg-section">
+        <h3>Horas totales por empleado</h3>
+        <div class="report-preview exec-preview" id="execSummaryPreview" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="modal-foot report-foot">
+      <span class="report-foot-spacer"></span>
+      <button type="button" class="btn" id="execSummaryCancel">Cancelar</button>
+      <button type="button" class="btn" id="execSummaryXlsx">Exportar XLSX</button>
+      <button type="button" class="btn primary" id="execSummaryPdf">Exportar PDF</button>
     </div>
   </div>
 </div>
@@ -1233,12 +1292,21 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const exportGridView = $('#exportGridView');
   const exportHoursView = $('#exportHoursView');
   const gridReportModal = $('#gridReportModal');
+  const gridReportModeSeg = $('#gridReportMode');
+  const gridReportMonthRow = $('#gridReportMonthRow');
+  const gridReportCustomRow = $('#gridReportCustomRow');
+  const gridReportFrom = $('#gridReportFrom');
+  const gridReportTo = $('#gridReportTo');
   const gridReportMonth = $('#gridReportMonth');
   const gridReportPreview = $('#gridReportPreview');
   const gridReportError = $('#gridReportError');
   const gridReportViewGrid = $('#gridReportViewGrid');
   const gridReportXlsx = $('#gridReportXlsx');
   const gridReportPdf = $('#gridReportPdf');
+  const execSummaryModal = $('#execSummaryModal');
+  const execSummaryLead = $('#execSummaryLead');
+  const execSummaryKpis = $('#execSummaryKpis');
+  const execSummaryPreview = $('#execSummaryPreview');
   const reportModal = $('#reportModal');
   const reportModeSeg = $('#reportMode');
   const reportPrevBtn = $('#reportPrev');
@@ -1490,6 +1558,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let reportEmployeeId = '';
   let copySource = null;
   let exportView = 'root';
+  let gridReportMode = 'month';
 
   function applyEditMode(on){
     const next = !!on;
@@ -1672,7 +1741,21 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!emp) return;
     if (code && !isCodeAllowed(row, code)) return;
     const rec = emp.days[date] || {};
-    if (code) rec[row] = code; else delete rec[row];
+    if (code){
+      if (code === 'F'){
+        // Franco no finde: arriba F y abajo 0 automáticamente.
+        rec.t = 'F';
+        rec.c = '0';
+      } else {
+        rec[row] = code;
+      }
+    } else if (row === 't' && (rec.c === '0' || rec.c === 'F')){
+      // Al borrar la F de arriba se borra también el 0 que la acompaña.
+      delete rec.t;
+      delete rec.c;
+    } else {
+      delete rec[row];
+    }
     if (rec.t || rec.c) emp.days[date] = rec; else delete emp.days[date];
     scheduleSave();
   }
@@ -1925,6 +2008,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       editHint.textContent = `Pincel ${activeCode}: hacé clic o arrastrá sobre la fila Código (la de abajo).`;
     } else if (activeCode === 'M' || activeCode === 'N'){
       editHint.textContent = `Pincel ${activeCode} (${codeName(activeCode)}): hacé clic o arrastrá sobre la fila Turno (la de arriba).`;
+    } else if (activeCode === 'F'){
+      editHint.textContent = 'Pincel F (Franco): pinta F arriba y 0 abajo automáticamente.';
     } else {
       editHint.textContent = `Pincel ${activeCode}: hacé clic o arrastrá sobre las celdas.`;
     }
@@ -2447,6 +2532,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) return;
     draftMode = state.periodMode;
     cfgError.textContent = '';
@@ -2970,6 +3056,343 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
 
+  /* ---------- resumen ejecutivo de horas ---------- */
+  function fmtPercent(mins, total){
+    if (!total) return '—';
+    const p = (mins / total) * 100;
+    return p.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' %';
+  }
+
+  function execSummaryData(cal){
+    const summary = hoursSummaryFor(cal);
+    const indexed = summary.rows.map((r, idx) => Object.assign({ idx }, r));
+    indexed.sort((a, b) => (b.total - a.total) || (a.idx - b.idx));
+    const top = indexed.find(r => r.total > 0) || null;
+    const withHours = indexed.filter(r => r.total > 0).length;
+    const average = indexed.length ? summary.totals.total / indexed.length : 0;
+    return { rows: indexed, totals: summary.totals, top, withHours, average, count: indexed.length };
+  }
+
+  function renderExecSummary(){
+    const cal = currentCalendar();
+    const data = execSummaryData(cal);
+    const t = data.totals;
+    const scope = state.periodMode === 'range' ? 'rango personalizado' : 'mes';
+    execSummaryLead.innerHTML = 'Período: <b>' + esc(visibleRangeLabel(cal)) + '</b> · ' + scope +
+      ' · Nocturno: ' + esc(state.nightStart) + ' a ' + esc(state.nightEnd) +
+      '. El resumen usa el período que estás viendo y ordena a las personas de mayor a menor por horas totales.';
+    const topName = data.top ? data.top.name : '—';
+    const topTitle = data.top ? data.top.name : 'Sin horas cargadas';
+    execSummaryKpis.innerHTML =
+      '<div class="exec-kpi"><span>Total equipo</span><b>' + fmtHours(t.total) + '</b><small>' + fmtHours(t.day) + ' diurnas · ' + fmtHours(t.night) + ' nocturnas</small></div>' +
+      '<div class="exec-kpi"><span>Promedio por empleado</span><b>' + fmtHours(data.average) + '</b><small>sobre ' + data.count + ' ' + (data.count === 1 ? 'persona' : 'personas') + '</small></div>' +
+      '<div class="exec-kpi"><span>Mayor carga</span><b title="' + esc(topTitle) + '">' + esc(topName) + '</b><small>' + (data.top ? fmtHours(data.top.total) + ' · ' + fmtPercent(data.top.total, t.total) : 'Sin horas cargadas') + '</small></div>' +
+      '<div class="exec-kpi"><span>Con horas</span><b>' + data.withHours + ' de ' + data.count + '</b><small>' + (data.count ? 'personas con horas registradas' : 'sin personas en la grilla') + '</small></div>';
+
+    const cellNum = (mins) => '<td class="num' + (mins ? '' : ' zero') + '">' + fmtHours(mins) + '</td>';
+    const rowsHtml = data.rows.length
+      ? data.rows.map((r, i) => '<tr' + (i === 0 && r.total > 0 ? ' class="top"' : '') + '>' +
+          '<td class="rank">' + (i + 1) + '</td>' +
+          '<td>' + esc(r.name) + '</td>' +
+          cellNum(r.day) + cellNum(r.night) + cellNum(r.total) +
+          '<td class="num' + (r.total ? '' : ' zero') + '">' + fmtPercent(r.total, t.total) + '</td>' +
+        '</tr>').join('')
+      : '<tr><td colspan="6" class="zero">Sin personas en la grilla.</td></tr>';
+    const totalRow = '<tr class="total"><td></td><td>Total equipo</td>' +
+      cellNum(t.day) + cellNum(t.night) + cellNum(t.total) +
+      '<td class="num">' + (t.total ? '100 %' : '—') + '</td></tr>';
+    execSummaryPreview.innerHTML =
+      '<div class="report-preview-head"><span class="report-preview-title">Horas totales por empleado</span>' +
+      '<span class="report-preview-range">' + esc(visibleRangeLabel(cal)) + '</span>' +
+      '<span class="report-preview-scope">' + data.count + ' ' + (data.count === 1 ? 'empleado' : 'empleados') + '</span></div>' +
+      '<table class="hours-table" aria-label="Resumen ejecutivo de horas por empleado">' +
+      '<thead><tr><th>#</th><th>Empleado</th><th>Diurnas</th><th>Nocturnas</th><th>Total</th><th>% del total</th></tr></thead>' +
+      '<tbody>' + rowsHtml + totalRow + '</tbody></table>';
+  }
+
+  function openExecSummary(){
+    if (!popover.hidden) closePopover();
+    if (!cfgModal.hidden) closeConfig();
+    if (!exportModal.hidden) closeExport();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
+    if (!authModal.hidden) fbCloseAuth();
+    renderExecSummary();
+    execSummaryModal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeExecSummary(){
+    execSummaryModal.hidden = true;
+    syncModalOpen();
+  }
+
+  async function buildExecSummaryExcelBuffer(){
+    if (!window.ExcelJS) throw new Error('exceljs');
+    const cal = currentCalendar();
+    const data = execSummaryData(cal);
+    const t = data.totals;
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Grilla de turnos DPSAT';
+    wb.created = new Date();
+
+    const DARK = 'FF2B2A28', LIGHT = 'FFF7F4EC', YELLOW = 'FFFFFBE0', WHITE = 'FFFFFFFF', MUTED = 'FF8A8377';
+    const titleFont = { name: 'Arial', size: 14, bold: true, color: { argb: WHITE } };
+    const headFont = { name: 'Arial', size: 9, bold: true, color: { argb: DARK } };
+    const bodyFont = { name: 'Arial', size: 10, color: { argb: DARK } };
+    const boldFont = { name: 'Arial', size: 10, bold: true, color: { argb: DARK } };
+    const smallFont = { name: 'Arial', size: 9, italic: true, color: { argb: MUTED } };
+    const hoursNum = (mins) => Math.round((mins / 60) * 100) / 100;
+    const box = borderBox('thin');
+    const ws = wb.addWorksheet('Resumen ejecutivo', {
+      views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
+      pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } }
+    });
+    const totalCols = 6;
+    ws.mergeCells(1, 1, 1, totalCols);
+    const title = ws.getCell(1, 1);
+    title.value = 'RESUMEN EJECUTIVO DE HORAS';
+    title.font = titleFont;
+    title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } };
+    title.alignment = { horizontal: 'center', vertical: 'middle' };
+    ws.getRow(1).height = 32;
+
+    ws.mergeCells(2, 1, 2, totalCols);
+    const pcell = ws.getCell(2, 1);
+    pcell.value = 'Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso);
+    pcell.font = smallFont;
+    pcell.alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getRow(2).height = 18;
+
+    ws.mergeCells(3, 1, 3, totalCols);
+    const kcell = ws.getCell(3, 1);
+    kcell.value = 'Total equipo: ' + fmtHours(t.total) + ' · Promedio por empleado: ' + fmtHours(data.average) +
+      ' · Con horas: ' + data.withHours + ' de ' + data.count +
+      ' · Mayor carga: ' + (data.top ? data.top.name + ' (' + fmtHours(data.top.total) + ')' : 'sin horas cargadas');
+    kcell.font = smallFont;
+    kcell.alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getRow(3).height = 18;
+
+    const headers = ['#', 'Empleado', 'Diurnas', 'Nocturnas', 'Total', '% del total'];
+    headers.forEach((value, i) => {
+      const cell = ws.getCell(5, i + 1);
+      cell.value = value;
+      cell.font = headFont;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      cell.alignment = { horizontal: i >= 2 ? 'right' : 'left', vertical: 'middle' };
+      cell.border = box;
+    });
+    ws.getRow(5).height = 22;
+
+    let r = 6;
+    data.rows.forEach((row, i) => {
+      const vals = [i + 1, row.name, hoursNum(row.day), hoursNum(row.night), hoursNum(row.total), t.total ? row.total / t.total : 0];
+      vals.forEach((value, c) => {
+        const cell = ws.getCell(r, c + 1);
+        cell.value = value;
+        cell.font = bodyFont;
+        cell.alignment = { horizontal: c >= 2 ? 'right' : 'left', vertical: 'middle' };
+        cell.border = box;
+        if (c >= 2 && c <= 4) cell.numFmt = '0.00" h"';
+        if (c === 5) cell.numFmt = '0.0%';
+      });
+      ws.getRow(r).height = 20;
+      r++;
+    });
+    if (!data.rows.length){
+      ws.mergeCells(r, 1, r, totalCols);
+      const empty = ws.getCell(r, 1);
+      empty.value = 'Sin personas en la grilla.';
+      empty.font = smallFont;
+      r++;
+    }
+
+    const totalRow = r;
+    const totalVals = ['', 'Total equipo', hoursNum(t.day), hoursNum(t.night), hoursNum(t.total), t.total ? 1 : 0];
+    totalVals.forEach((value, c) => {
+      const cell = ws.getCell(totalRow, c + 1);
+      cell.value = value;
+      cell.font = boldFont;
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      cell.alignment = { horizontal: c >= 2 ? 'right' : 'left', vertical: 'middle' };
+      cell.border = box;
+      if (c >= 2 && c <= 4) cell.numFmt = '0.00" h"';
+      if (c === 5) cell.numFmt = '0.0%';
+    });
+    ws.getRow(totalRow).height = 22;
+    ws.getColumn(1).width = 6;
+    ws.getColumn(2).width = 30;
+    ws.getColumn(3).width = 13;
+    ws.getColumn(4).width = 13;
+    ws.getColumn(5).width = 13;
+    ws.getColumn(6).width = 14;
+
+    return await wb.xlsx.writeBuffer();
+  }
+
+  function buildExecSummaryPdfBytes(){
+    const cal = currentCalendar();
+    const data = execSummaryData(cal);
+    const t = data.totals;
+    const pageW = 595.28, pageH = 841.89, margin = 36;
+    const tableW = pageW - margin * 2;
+    const colW = [28, 0, 64, 64, 70, 58];
+    colW[1] = tableW - colW[0] - colW[2] - colW[3] - colW[4] - colW[5];
+    const colX = [margin];
+    for (let i = 1; i < colW.length; i++) colX.push(colX[i - 1] + colW[i - 1]);
+    const tableTop = 158;
+    const headerH = 22;
+    const rowH = 20;
+    const footerLimit = pageH - 38;
+    const rowsPerPage = Math.max(1, Math.floor((footerLimit - (tableTop + headerH)) / rowH));
+    const allRows = data.rows.map((row, i) => ({
+      rank: String(i + 1), name: row.name, day: fmtHours(row.day), night: fmtHours(row.night),
+      total: fmtHours(row.total), pct: fmtPercent(row.total, t.total), isTotal: false
+    }));
+    allRows.push({
+      rank: '', name: 'Total equipo', day: fmtHours(t.day), night: fmtHours(t.night),
+      total: fmtHours(t.total), pct: t.total ? '100 %' : '—', isTotal: true
+    });
+    const pageCount = Math.max(1, Math.ceil(allRows.length / rowsPerPage));
+    const pages = [];
+
+    const dark = '0.169 0.165 0.157';
+    const muted = '0.54 0.52 0.485';
+    const white = '1 1 1';
+    const headerBg = '0.969 0.957 0.929';
+    const totalBg = '1 0.984 0.86';
+    const lineCol = '0.88 0.86 0.82';
+
+    function fitText(str, maxW, size, bold){
+      const original = String(str == null ? '' : str);
+      let s = original;
+      if (pdfTextWidth(s, size, bold) <= maxW) return s;
+      while (s.length > 1 && pdfTextWidth(s + '...', size, bold) > maxW) s = s.slice(0, -1);
+      return s + '...';
+    }
+
+    for (let pi = 0; pi < pageCount; pi++){
+      const out = [];
+      const slice = allRows.slice(pi * rowsPerPage, (pi + 1) * rowsPerPage);
+      const Y = (yt) => pageH - yt;
+      function rectFill(x, yt, w, h, color){
+        out.push(color + ' rg ' + x.toFixed(2) + ' ' + Y(yt + h).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f');
+      }
+      function hline(x1, x2, yt, color, lw){
+        out.push(color + ' RG ' + lw.toFixed(2) + ' w ' + x1.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' l S');
+      }
+      function vline(x, yt1, yt2, color, lw){
+        out.push(color + ' RG ' + lw.toFixed(2) + ' w ' + x.toFixed(2) + ' ' + Y(yt1).toFixed(2) + ' m ' + x.toFixed(2) + ' ' + Y(yt2).toFixed(2) + ' l S');
+      }
+      function text(str, x, yt, size, bold, color, align, span){
+        if (str === null || str === undefined || str === '') return;
+        str = String(str);
+        const tw = pdfTextWidth(str, size, bold);
+        let tx = x;
+        if (align === 'center') tx = x + ((span || 0) - tw) / 2;
+        else if (align === 'right') tx = x + (span || 0) - tw;
+        tx = Math.max(1, tx);
+        out.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size.toFixed(2) + ' Tf ' + color + ' rg 1 0 0 1 ' + tx.toFixed(2) + ' ' + Y(yt).toFixed(2) + ' Tm (' + pdfEscape(str) + ') Tj ET');
+      }
+
+      rectFill(margin, margin, tableW, 34, dark);
+      text('RESUMEN EJECUTIVO DE HORAS', margin, margin + 22, 14, true, white, 'center', tableW);
+      text('Período: ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length - 1].iso),
+        margin, margin + 51, 8.5, false, dark, 'left', 0);
+      text('Nocturno: ' + state.nightStart + ' a ' + state.nightEnd, margin, margin + 51, 8.5, false, muted, 'right', tableW);
+      text('Total equipo: ' + fmtHours(t.total) + '  ·  Promedio por empleado: ' + fmtHours(data.average) +
+        '  ·  Con horas: ' + data.withHours + ' de ' + data.count, margin, margin + 72, 9, true, dark, 'left', 0);
+      const topLine = data.top
+        ? 'Mayor carga: ' + data.top.name + ' (' + fmtHours(data.top.total) + ')'
+        : 'Sin horas cargadas en el período.';
+      text(fitText(topLine, tableW, 8.5, false), margin, margin + 87, 8.5, false, muted, 'left', 0);
+
+      rectFill(margin, tableTop, tableW, headerH, headerBg);
+      const heads = ['#', 'Empleado', 'Diurnas', 'Nocturnas', 'Total', '% del total'];
+      heads.forEach((h, i) => {
+        if (i <= 1) text(h, colX[i] + 8, tableTop + 14.5, 8.5, true, dark, 'left', 0);
+        else text(h, colX[i] + 8, tableTop + 14.5, 8.5, true, dark, 'right', colW[i] - 16);
+      });
+      hline(margin, margin + tableW, tableTop + headerH, dark, 0.9);
+
+      let y = tableTop + headerH;
+      slice.forEach((row) => {
+        if (row.isTotal) rectFill(margin, y, tableW, rowH, totalBg);
+        const base = y + 13.5;
+        const bold = row.isTotal;
+        text(row.rank, colX[0] + 8, base, 8.6, bold, bold ? dark : muted, 'left', 0);
+        text(fitText(row.name, colW[1] - 16, 8.6, bold), colX[1] + 8, base, 8.6, bold, dark, 'left', 0);
+        [row.day, row.night, row.total, row.pct].forEach((v, i) => {
+          text(v, colX[i + 2] + 8, base, 8.6, bold, dark, 'right', colW[i + 2] - 16);
+        });
+        y += rowH;
+        if (y < tableTop + headerH + slice.length * rowH) hline(margin, margin + tableW, y, lineCol, 0.5);
+      });
+      hline(margin, margin + tableW, tableTop + headerH + slice.length * rowH, dark, 0.9);
+      [2, 3, 4, 5].forEach(i => vline(colX[i], tableTop, tableTop + headerH + slice.length * rowH, lineCol, 0.5));
+
+      hline(margin, margin + tableW, pageH - 30, lineCol, 0.5);
+      text('Grilla de turnos DPSAT', margin, pageH - 18, 8, false, muted, 'left', 0);
+      text('Página ' + (pi + 1) + ' de ' + pageCount, margin, pageH - 18, 8, false, muted, 'right', tableW);
+
+      pages.push(out.join('\n'));
+    }
+
+    const objs = [];
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    const pageIds = [];
+    let nextId = 5;
+    pages.forEach((content) => {
+      const pid = nextId++;
+      const cid = nextId++;
+      pageIds.push(pid);
+      objs[pid] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cid + ' 0 R >>';
+      objs[cid] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+    });
+    objs[2] = '<< /Type /Pages /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + pageIds.length + ' >>';
+
+    const maxObj = nextId - 1;
+    let pdf = '%PDF-1.4\n';
+    const offsets = [];
+    for (let i = 1; i <= maxObj; i++){
+      offsets[i] = pdf.length;
+      pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n';
+    }
+    const xref = pdf.length;
+    pdf += 'xref\n0 ' + (maxObj + 1) + '\n0000000000 65535 f \n';
+    for (let i = 1; i <= maxObj; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    pdf += 'trailer\n<< /Size ' + (maxObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return new TextEncoder().encode(pdf);
+  }
+
+  async function exportExecSummaryXlsx(){
+    try {
+      const buf = await buildExecSummaryExcelBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlob(blob, 'resumen-ejecutivo-horas-' + filePart() + '.xlsx');
+      toast('Resumen ejecutivo exportado');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el resumen ejecutivo en Excel. Probá de nuevo.');
+    }
+  }
+
+  function exportExecSummaryPdf(){
+    try {
+      const bytes = buildExecSummaryPdfBytes();
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'resumen-ejecutivo-horas-' + filePart() + '.pdf');
+      toast('Resumen ejecutivo exportado');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el resumen ejecutivo en PDF. Probá de nuevo.');
+    }
+  }
+
   /* ---------- informe de horas por período ---------- */
   function reportMonthRange(key){
     if (!/^\d{4}-\d{2}$/.test(key || '')) return null;
@@ -3107,6 +3530,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!copyModal.hidden) closeCopy();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) fbCloseAuth();
 
     const isRange = state.periodMode === 'range' && state.range;
@@ -3259,6 +3683,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) fbCloseAuth();
     const src = previousMonth(state.year, state.month);
     const dst = { year: state.year, month: state.month };
@@ -3961,6 +4386,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   /* ---------- informe de grilla por período ---------- */
+  function gridPeriodHasData(from, to){
+    return state.employees.some(emp => Object.keys(emp.days || {}).some(date => {
+      if (date < from || date > to) return false;
+      const rec = emp.days[date];
+      return !!(rec && (rec.t || rec.c));
+    }));
+  }
+
   function gridMonthHasData(key){
     return state.employees.some(emp => Object.keys(emp.days || {}).some(date => {
       if (!date.startsWith(key)) return false;
@@ -3975,19 +4408,53 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function currentGridReportSelection(){
+    if (gridReportMode === 'custom'){
+      const from = gridReportFrom.value, to = gridReportTo.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(to || '')){
+        return { valid: false, error: 'Completá las fechas "Desde" y "Hasta".' };
+      }
+      if (to < from) return { valid: false, error: 'La fecha "Hasta" debe ser igual o posterior a "Desde".' };
+      if (from < RANGE_LIMITS.min || to > RANGE_LIMITS.max){
+        return { valid: false, error: 'Las fechas deben estar entre el 01/12/2024 y el 31/12/2027.' };
+      }
+      const span = daysInclusive(from, to);
+      if (span < 1 || span > RANGE_LIMITS.maxDays){
+        return { valid: false, error: 'El informe de grilla admite hasta ' + RANGE_LIMITS.maxDays + ' días (elegiste ' + span + ').' };
+      }
+      const cal = buildCalendarRange(from, to);
+      return {
+        valid: true, mode: 'custom', key: from + '_' + to, fileKey: from + '_' + to,
+        from, to, span, cal, title: exportSheetTitle(cal, { range: { from, to } }),
+        hasData: gridPeriodHasData(from, to)
+      };
+    }
     const key = gridReportMonth.value;
-    if (!/^\d{4}-\d{2}$/.test(key || '')) return null;
+    if (!/^\d{4}-\d{2}$/.test(key || '')) return { valid: false, error: 'Elegí un mes para exportar.' };
     const [y, m] = key.split('-').map(Number);
-    if (!(m >= 1 && m <= 12)) return null;
+    if (!(m >= 1 && m <= 12)) return { valid: false, error: 'Elegí un mes para exportar.' };
     const cal = buildCalendarMonth(y, m);
-    return { key, y, m, cal, title: exportSheetTitle(cal, { year: y, month: m }) };
+    return {
+      valid: true, mode: 'month', key, fileKey: key, y, m, cal,
+      title: exportSheetTitle(cal, { year: y, month: m }),
+      hasData: gridMonthHasData(key),
+      span: cal.days.filter(d => d.inMonth).length
+    };
   }
 
   function renderGridReport(){
+    if (gridReportModeSeg){
+      gridReportModeSeg.querySelectorAll('button').forEach(btn => {
+        const active = btn.dataset.mode === gridReportMode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+    if (gridReportMonthRow) gridReportMonthRow.hidden = gridReportMode !== 'month';
+    if (gridReportCustomRow) gridReportCustomRow.hidden = gridReportMode !== 'custom';
     const sel = currentGridReportSelection();
-    if (!sel){
-      gridReportError.textContent = 'Elegí un mes para exportar.';
-      gridReportPreview.innerHTML = '<span>Sin un mes seleccionado.</span>';
+    if (!sel.valid){
+      gridReportError.textContent = sel.error || 'Elegí un período para exportar.';
+      gridReportPreview.innerHTML = '<span>Sin un período seleccionado.</span>';
       gridReportXlsx.disabled = true;
       gridReportPdf.disabled = true;
       gridReportViewGrid.disabled = true;
@@ -3997,13 +4464,16 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     gridReportXlsx.disabled = false;
     gridReportPdf.disabled = false;
     gridReportViewGrid.disabled = false;
-    const hasData = gridMonthHasData(sel.key);
-    const dayCount = sel.cal.days.filter(d => d.inMonth).length;
+    const dayCount = sel.mode === 'month' ? sel.cal.days.filter(d => d.inMonth).length : sel.span;
+    const dayLabel = sel.mode === 'month' ? 'días del mes' : (dayCount === 1 ? 'día del período' : 'días del período');
     const colCount = sel.cal.days.length;
+    const dataText = sel.mode === 'month'
+      ? (sel.hasData ? 'Este mes tiene turnos cargados.' : 'Este mes no tiene turnos cargados; la grilla se exporta vacía.')
+      : (sel.hasData ? 'Este período tiene turnos cargados.' : 'Este período no tiene turnos cargados; la grilla se exporta vacía.');
     gridReportPreview.innerHTML =
       '<b>' + esc(sel.title) + '</b>' +
-      '<span>' + dayCount + ' días del mes · ' + colCount + ' columnas de calendario · ' + state.employees.length + ' empleados</span>' +
-      '<span>' + (hasData ? 'Este mes tiene turnos cargados.' : 'Este mes no tiene turnos cargados; la grilla se exporta vacía.') + '</span>';
+      '<span>' + dayCount + ' ' + dayLabel + ' · ' + colCount + ' columnas de calendario · ' + state.employees.length + ' empleados</span>' +
+      '<span>' + dataText + '</span>';
   }
 
   function openGridReport(){
@@ -4013,6 +4483,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) fbCloseAuth();
 
     const visible = visibleGridMonthKey();
@@ -4037,6 +4508,18 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     gridReportMonth.innerHTML = options.join('');
     const preferred = sorted.includes(visible) ? visible : (sorted[0] || visible);
     gridReportMonth.value = preferred;
+
+    const isRange = state.periodMode === 'range' && state.range;
+    if (isRange){
+      gridReportMode = 'custom';
+      gridReportFrom.value = state.range.from;
+      gridReportTo.value = state.range.to;
+    } else {
+      gridReportMode = 'month';
+      const mr = reportMonthRange(preferred);
+      gridReportFrom.value = mr ? mr.from : '';
+      gridReportTo.value = mr ? mr.to : '';
+    }
     gridReportModal.hidden = false;
     document.body.classList.add('modal-open');
     renderGridReport();
@@ -4047,14 +4530,25 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     syncModalOpen();
   }
 
+  function gridReportExportState(sel){
+    if (sel.mode === 'custom'){
+      const d = dateFromIso(sel.to);
+      return Object.assign({}, state, {
+        periodMode: 'range', range: { from: sel.from, to: sel.to },
+        year: d.getFullYear(), month: d.getMonth() + 1
+      });
+    }
+    return Object.assign({}, state, { periodMode: 'month', range: null, year: sel.y, month: sel.m });
+  }
+
   async function exportGridReportXlsx(){
     const sel = currentGridReportSelection();
-    if (!sel) return;
+    if (!sel.valid){ renderGridReport(); return; }
     try {
-      const exportState = Object.assign({}, state, { periodMode: 'month', range: null, year: sel.y, month: sel.m });
+      const exportState = gridReportExportState(sel);
       const buf = await buildExcelBuffer({ cal: sel.cal, title: sel.title, state: exportState });
       const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      downloadBlob(blob, 'grilla-turnos-' + sel.key + '.xlsx');
+      downloadBlob(blob, 'grilla-turnos-' + sel.fileKey + '.xlsx');
       toast('Grilla exportada');
     } catch(err){
       console.error(err);
@@ -4064,10 +4558,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function exportGridReportPdf(){
     const sel = currentGridReportSelection();
-    if (!sel) return;
+    if (!sel.valid){ renderGridReport(); return; }
     try {
       const bytes = buildPdfBytes({ cal: sel.cal, title: sel.title });
-      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'grilla-turnos-' + sel.key + '.pdf');
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'grilla-turnos-' + sel.fileKey + '.pdf');
       toast('Grilla exportada');
     } catch(err){
       console.error(err);
@@ -4077,18 +4571,20 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   function openGridReportInGrid(){
     const sel = currentGridReportSelection();
-    if (!sel) return;
-    if (YEARS.includes(sel.y)){
+    if (!sel.valid){ renderGridReport(); return; }
+    if (sel.mode === 'month' && YEARS.includes(sel.y)){
       state.periodMode = 'month';
       state.range = null;
       state.year = sel.y;
       state.month = sel.m;
     } else {
-      const r = reportMonthRange(sel.key);
+      const r = sel.mode === 'custom' ? { from: sel.from, to: sel.to } : reportMonthRange(sel.key);
+      if (!r) return;
+      const d = dateFromIso(r.to);
       state.periodMode = 'range';
       state.range = r;
-      state.year = sel.y;
-      state.month = sel.m;
+      state.year = d.getFullYear();
+      state.month = d.getMonth() + 1;
     }
     saveNow();
     render();
@@ -4109,7 +4605,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   }
 
   function syncModalOpen(){
-    const any = [cfgModal, exportModal, shortcutsModal, authModal, reportModal, copyModal, gridReportModal].some(m => m && !m.hidden);
+    const any = [cfgModal, exportModal, shortcutsModal, authModal, reportModal, copyModal, gridReportModal, execSummaryModal].some(m => m && !m.hidden);
     document.body.classList.toggle('modal-open', any);
   }
 
@@ -4119,6 +4615,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) return;
     setExportView('root');
     exportModal.hidden = false;
@@ -4156,6 +4653,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!copyModal.hidden) closeCopy();
     if (!cfgModal.hidden) closeConfig();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (!authModal.hidden) return;
     renderShortcutCodeGrid();
     shortcutsModal.hidden = false;
@@ -4222,6 +4720,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     if (selectionMode) exitSelection();
     window.print();
   });
@@ -4240,16 +4739,38 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportHours').addEventListener('click', () => { closeExport(); exportHours(); });
   $('#exportHoursPdf').addEventListener('click', () => { closeExport(); exportHoursPdf(); });
   $('#exportReport').addEventListener('click', () => { closeExport(); openReport(); });
+  $('#exportExecSummary').addEventListener('click', () => { closeExport(); openExecSummary(); });
   $('#exportGridReport').addEventListener('click', () => { closeExport(); openGridReport(); });
 
   /* informe de grilla por período */
   $('#gridReportClose').addEventListener('click', closeGridReport);
   $('#gridReportCancel').addEventListener('click', closeGridReport);
   gridReportModal.addEventListener('pointerdown', (e) => { if (e.target === gridReportModal) closeGridReport(); });
+  gridReportModeSeg.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.mode === 'custom' ? 'custom' : 'month';
+      if (next === gridReportMode) return;
+      if (next === 'custom'){
+        const mr = reportMonthRange(gridReportMonth.value);
+        if (mr){ gridReportFrom.value = mr.from; gridReportTo.value = mr.to; }
+      }
+      gridReportMode = next;
+      renderGridReport();
+    });
+  });
   gridReportMonth.addEventListener('change', renderGridReport);
+  gridReportFrom.addEventListener('change', renderGridReport);
+  gridReportTo.addEventListener('change', renderGridReport);
   gridReportViewGrid.addEventListener('click', openGridReportInGrid);
   gridReportXlsx.addEventListener('click', exportGridReportXlsx);
   gridReportPdf.addEventListener('click', exportGridReportPdf);
+
+  /* resumen ejecutivo de horas */
+  $('#execSummaryClose').addEventListener('click', closeExecSummary);
+  $('#execSummaryCancel').addEventListener('click', closeExecSummary);
+  execSummaryModal.addEventListener('pointerdown', (e) => { if (e.target === execSummaryModal) closeExecSummary(); });
+  $('#execSummaryXlsx').addEventListener('click', exportExecSummaryXlsx);
+  $('#execSummaryPdf').addEventListener('click', exportExecSummaryPdf);
 
   /* informe de horas */
   reportModeSeg.querySelectorAll('button').forEach(btn => {
@@ -4357,13 +4878,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (!reportModal.hidden){ closeReport(); return; }
       if (!copyModal.hidden){ closeCopy(); return; }
       if (!gridReportModal.hidden){ closeGridReport(); return; }
+      if (!execSummaryModal.hidden){ closeExecSummary(); return; }
       if (!popover.hidden){ closePopover(); return; }
       if (selectionMode){ exitSelection(); return; }
       if (activeCode !== null){ activeCode = null; updateBrushUI(); updateSelectionUI(); }
       return;
     }
     if (!canEdit) return;
-    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden || !reportModal.hidden || !copyModal.hidden || !gridReportModal.hidden) return;
+    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden || !reportModal.hidden || !copyModal.hidden || !gridReportModal.hidden || !execSummaryModal.hidden) return;
     if (isTypingTarget(e.target)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
@@ -4571,6 +5093,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
     if (!gridReportModal.hidden) closeGridReport();
+    if (!execSummaryModal.hidden) closeExecSummary();
     fbRenderAuthView(view);
     authModal.hidden = false;
     document.body.classList.add('modal-open');
@@ -5028,7 +5551,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (hide) el.setAttribute('hidden', '');
       else el.removeAttribute('hidden');
     };
-    ['#authModal', '#cfgModal', '#exportModal', '#shortcutsModal', '#gridReportModal', '#toast', '#popover'].forEach(sel => hideInClone(sel, true));
+    ['#authModal', '#cfgModal', '#exportModal', '#shortcutsModal', '#gridReportModal', '#execSummaryModal', '#toast', '#popover'].forEach(sel => hideInClone(sel, true));
     ['#authConfigSection', '#authLoginSection', '#authSessionSection'].forEach(sel => hideInClone(sel, true));
     hideInClone('#authClose', false);
     hideInClone('#authConfigDownload', true);
