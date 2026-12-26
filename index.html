@@ -520,7 +520,28 @@
   .export-option[data-format="hours"] .export-icon{background:#e8eef8; border-color:#b9cbe4; color:#2c4f78; font-size:9.5px}
   .export-option[data-format="hourspdf"] .export-icon{background:#fbeae6; border-color:#e3bcb2; color:#8a3d2c}
   .export-option[data-format="report"] .export-icon{background:#eef0f9; border-color:#c7cce4; color:#39447a; font-size:7.6px}
+  .export-option[data-format="grid"] .export-icon{background:#fffbe0; border-color:#dfd98b; color:#5d5523; font-size:7.8px}
   .export-option[data-format="json"] .export-icon{background:#f5f1e7; color:#5d574e}
+  .export-view{display:grid; gap:14px; min-width:0}
+  .export-view .cfg-help{margin:0}
+  .export-options.export-categories{gap:11px}
+  .export-option.export-category{grid-template-columns:52px minmax(0,1fr) auto; gap:0 14px; padding:15px 16px; border-radius:13px}
+  .export-category .export-icon{width:52px; height:52px; font-size:10px}
+  .export-category .export-name{font-size:13px; letter-spacing:.01em}
+  .export-category .export-desc{font-size:11px; margin-top:3px}
+  .export-chevron{grid-row:1 / 3; align-self:center; font-size:24px; line-height:1; color:var(--muted); transition:transform .12s ease, color .12s ease}
+  .export-option.export-category:hover .export-chevron{color:var(--ink); transform:translateX(2px)}
+  .modal-head-left{display:flex; align-items:center; gap:10px; min-width:0}
+  .modal-back{
+    appearance:none; border:1px solid #d8d1c5; background:#fff; color:var(--ink-2);
+    height:28px; padding:0 10px; border-radius:8px; cursor:pointer; font-family:inherit;
+    font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap;
+  }
+  .modal-back:hover{border-color:var(--ink); color:var(--ink); background:#fffbe5}
+  .grid-report-modal{max-width:620px}
+  .grid-report-preview{border:1px solid #e1dbcf; border-radius:12px; padding:12px 14px; background:#fbfaf7; display:grid; gap:5px}
+  .grid-report-preview b{font-size:12.5px}
+  .grid-report-preview span{font-size:10.5px; color:var(--muted); line-height:1.45}
   .export-name{font-size:12px; font-weight:700; letter-spacing:.02em; align-self:end}
   .export-desc{font-size:10.5px; line-height:1.4; color:var(--muted); align-self:start; margin-top:2px}
   .shortcuts-modal{max-width:680px}
@@ -606,6 +627,10 @@
     .report-foot{justify-content:stretch}
     .report-foot .report-foot-spacer{display:none}
     .report-foot .btn{flex:1 1 auto; justify-content:center}
+    .export-option.export-category{grid-template-columns:46px minmax(0,1fr) auto; padding:13px 12px}
+    .export-category .export-icon{width:46px; height:46px}
+    .modal-head-left{gap:6px}
+    .modal-back{padding:0 8px; font-size:8.5px}
     .cfg-span{padding-bottom:0}
     .cfg-codes-wrap{border:0; border-radius:0; overflow:visible; background:transparent; box-shadow:none}
     .cfg-codes, .cfg-codes tbody{display:block; width:100%}
@@ -786,43 +811,77 @@
 </div>
 
 <div class="modal-backdrop" id="exportModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="modal export-modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
     <div class="modal-head">
-      <h2 id="exportTitle">Exportar grilla</h2>
+      <div class="modal-head-left">
+        <button type="button" class="modal-back" id="exportBack" hidden aria-label="Volver al menú de exportación">‹ Volver</button>
+        <h2 id="exportTitle">Exportar</h2>
+      </div>
       <button type="button" class="modal-close" id="exportClose" aria-label="Cerrar">×</button>
     </div>
     <div class="modal-body">
-      <div class="export-options">
-        <button type="button" class="export-option" data-format="xlsx" id="exportXlsx">
-          <span class="export-icon">XLSX</span>
-          <span class="export-name">Excel (.xlsx)</span>
-          <span class="export-desc">Planilla editable con la grilla y los datos para volver a importarla.</span>
-        </button>
-        <button type="button" class="export-option" data-format="pdf" id="exportPdf">
-          <span class="export-icon">PDF</span>
-          <span class="export-name">PDF · A4 horizontal</span>
-          <span class="export-desc">Solo la grilla, lista para imprimir o enviar. Sin el resumen de horas.</span>
-        </button>
-        <button type="button" class="export-option" data-format="report" id="exportReport">
-          <span class="export-icon">INFORME</span>
-          <span class="export-name">Informe de horas por período</span>
-          <span class="export-desc">Semana, quincena, mes o fechas a fechas, por empleado o para todo el equipo, en PDF o XLSX.</span>
-        </button>
-        <button type="button" class="export-option" data-format="hours" id="exportHours">
-          <span class="export-icon">HORAS</span>
-          <span class="export-name">Horas de los empleados (.xlsx)</span>
-          <span class="export-desc">Resumen de horas diurnas, nocturnas y totales por persona, con el detalle día por día.</span>
-        </button>
-        <button type="button" class="export-option" data-format="hourspdf" id="exportHoursPdf">
-          <span class="export-icon">PDF</span>
-          <span class="export-name">Resumen de horas · PDF</span>
-          <span class="export-desc">Resumen de diurnas, nocturnas y totales por persona, listo para imprimir o enviar.</span>
-        </button>
-        <button type="button" class="export-option" data-format="json" id="exportJson">
-          <span class="export-icon">JSON</span>
-          <span class="export-name">JSON · Respaldo</span>
-          <span class="export-desc">Copia exacta de los datos de esta grilla para guardar o compartir.</span>
-        </button>
+      <div class="export-view" id="exportRoot">
+        <div class="export-options export-categories">
+          <button type="button" class="export-option export-category" data-format="grid" id="exportCategoryGrid">
+            <span class="export-icon">GRILLA</span>
+            <span class="export-name">Exportar grilla</span>
+            <span class="export-desc">Excel, PDF, JSON o la grilla de un mes anterior.</span>
+            <span class="export-chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="export-option export-category" data-format="hours" id="exportCategoryHours">
+            <span class="export-icon">HORAS</span>
+            <span class="export-name">Exportar horas de empleados</span>
+            <span class="export-desc">Informe por período, resumen en XLSX o resumen en PDF.</span>
+            <span class="export-chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="export-view" id="exportGridView" hidden>
+        <p class="cfg-help">Se exporta el período que estás viendo. Para una grilla de un mes anterior, usá «Informe de grilla por período».</p>
+        <div class="export-options">
+          <button type="button" class="export-option" data-format="xlsx" id="exportXlsx">
+            <span class="export-icon">XLSX</span>
+            <span class="export-name">Excel (.xlsx)</span>
+            <span class="export-desc">Planilla editable con la grilla y los datos para volver a importarla.</span>
+          </button>
+          <button type="button" class="export-option" data-format="pdf" id="exportPdf">
+            <span class="export-icon">PDF</span>
+            <span class="export-name">PDF · A4 horizontal</span>
+            <span class="export-desc">Solo la grilla, lista para imprimir o enviar. Sin el resumen de horas.</span>
+          </button>
+          <button type="button" class="export-option" data-format="json" id="exportJson">
+            <span class="export-icon">JSON</span>
+            <span class="export-name">JSON · Respaldo</span>
+            <span class="export-desc">Copia exacta de todos los datos y períodos guardados para respaldar o compartir.</span>
+          </button>
+          <button type="button" class="export-option" data-format="report" id="exportGridReport">
+            <span class="export-icon">INFORME</span>
+            <span class="export-name">Informe de grilla por período</span>
+            <span class="export-desc">Elegí un mes anterior con datos cargados y exportá esa grilla en XLSX o PDF.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="export-view" id="exportHoursView" hidden>
+        <p class="cfg-help">El informe permite elegir cualquier período y empleado. Los resúmenes usan el período que estás viendo.</p>
+        <div class="export-options">
+          <button type="button" class="export-option" data-format="report" id="exportReport">
+            <span class="export-icon">INFORME</span>
+            <span class="export-name">Informe de horas por período</span>
+            <span class="export-desc">Semana, quincena, mes o fechas a fechas, por empleado o para todo el equipo, en PDF o XLSX.</span>
+          </button>
+          <button type="button" class="export-option" data-format="hours" id="exportHours">
+            <span class="export-icon">XLSX</span>
+            <span class="export-name">Resumen de horas · XLSX</span>
+            <span class="export-desc">Resumen de horas diurnas, nocturnas y totales por persona, con el detalle día por día.</span>
+          </button>
+          <button type="button" class="export-option" data-format="hourspdf" id="exportHoursPdf">
+            <span class="export-icon">PDF</span>
+            <span class="export-name">Resumen de horas · PDF</span>
+            <span class="export-desc">Resumen de diurnas, nocturnas y totales por persona, listo para imprimir o enviar.</span>
+          </button>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -878,6 +937,37 @@
       <button type="button" class="btn" id="reportCancel">Cancelar</button>
       <button type="button" class="btn" id="reportExportXlsx">Exportar XLSX</button>
       <button type="button" class="btn primary" id="reportExportPdf">Exportar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="gridReportModal" hidden>
+  <div class="modal grid-report-modal" role="dialog" aria-modal="true" aria-labelledby="gridReportTitle">
+    <div class="modal-head">
+      <h2 id="gridReportTitle">Informe de grilla por período</h2>
+      <button type="button" class="modal-close" id="gridReportClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <section class="cfg-section">
+        <h3>Mes a exportar</h3>
+        <div class="report-employee-row">
+          <select id="gridReportMonth" class="report-select" aria-label="Mes a exportar"></select>
+          <span class="cfg-hint">Se listan el mes visible y los meses anteriores con datos cargados.</span>
+        </div>
+        <p class="cfg-help">Exporta la grilla completa del mes elegido, con turnos, códigos, fines de semana y feriados. Primero podés revisarla en pantalla con «Ver grilla» y después descargarla.</p>
+      </section>
+      <section class="cfg-section">
+        <h3>Vista previa</h3>
+        <div class="grid-report-preview" id="gridReportPreview" aria-live="polite"></div>
+        <p class="cfg-error" id="gridReportError" role="alert"></p>
+      </section>
+    </div>
+    <div class="modal-foot report-foot">
+      <button type="button" class="btn" id="gridReportViewGrid">Ver grilla</button>
+      <span class="report-foot-spacer"></span>
+      <button type="button" class="btn" id="gridReportCancel">Cancelar</button>
+      <button type="button" class="btn" id="gridReportXlsx">Exportar XLSX</button>
+      <button type="button" class="btn primary" id="gridReportPdf">Exportar PDF</button>
     </div>
   </div>
 </div>
@@ -1137,6 +1227,18 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const shortcutsBtn = $('#shortcutsBtn');
   const shortcutsModal = $('#shortcutsModal');
   const exportModal = $('#exportModal');
+  const exportBackBtn = $('#exportBack');
+  const exportTitle = $('#exportTitle');
+  const exportRootView = $('#exportRoot');
+  const exportGridView = $('#exportGridView');
+  const exportHoursView = $('#exportHoursView');
+  const gridReportModal = $('#gridReportModal');
+  const gridReportMonth = $('#gridReportMonth');
+  const gridReportPreview = $('#gridReportPreview');
+  const gridReportError = $('#gridReportError');
+  const gridReportViewGrid = $('#gridReportViewGrid');
+  const gridReportXlsx = $('#gridReportXlsx');
+  const gridReportPdf = $('#gridReportPdf');
   const reportModal = $('#reportModal');
   const reportModeSeg = $('#reportMode');
   const reportPrevBtn = $('#reportPrev');
@@ -1387,6 +1489,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   let reportAnchorIso = '';
   let reportEmployeeId = '';
   let copySource = null;
+  let exportView = 'root';
 
   function applyEditMode(on){
     const next = !!on;
@@ -2343,6 +2446,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
     if (!authModal.hidden) return;
     draftMode = state.periodMode;
     cfgError.textContent = '';
@@ -3002,6 +3106,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!cfgModal.hidden) closeConfig();
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
     if (!authModal.hidden) fbCloseAuth();
 
     const isRange = state.periodMode === 'range' && state.range;
@@ -3153,6 +3258,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!exportModal.hidden) closeExport();
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
+    if (!gridReportModal.hidden) closeGridReport();
     if (!authModal.hidden) fbCloseAuth();
     const src = previousMonth(state.year, state.month);
     const dst = { year: state.year, month: state.month };
@@ -3215,7 +3321,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     else toast('No había días vacíos para completar');
   }
 
-  function exportSheetTitle(cal){
+  function exportSheetTitle(cal, period){
+    if (period && period.range && period.range.from && period.range.to){
+      return 'GRILLA DE TURNOS DPSAT · ' + formatDmy(period.range.from) + ' al ' + formatDmy(period.range.to);
+    }
+    if (period && period.year && period.month){
+      return 'GRILLA DE TURNOS DPSAT · ' + MONTH_NAMES[period.month-1].toUpperCase() + ' ' + period.year;
+    }
     if (state.periodMode === 'range' && state.range){
       return 'GRILLA DE TURNOS DPSAT · ' + formatDmy(cal.days[0].iso) + ' al ' + formatDmy(cal.days[cal.days.length-1].iso);
     }
@@ -3250,9 +3362,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     return s;
   }
 
-  async function buildExcelBuffer(){
+  async function buildExcelBuffer(options){
     if (!window.ExcelJS) throw new Error('exceljs');
-    const cal = currentCalendar();
+    const opts = options || {};
+    const cal = opts.cal || currentCalendar();
     const days = cal.days;
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Grilla de turnos DPSAT';
@@ -3278,7 +3391,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       setBorder(cell, borderBox('thin'));
     }
     const titleCell = ws.getCell(1, 1);
-    titleCell.value = exportSheetTitle(cal);
+    titleCell.value = opts.title || exportSheetTitle(cal);
     titleCell.font = TITLE_FONT;
     titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
     ws.getRow(1).height = 27;
@@ -3388,7 +3501,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const meta = wb.addWorksheet('Datos', { state: 'hidden' });
     const payload = {
       format: 'grilla-web-xlsx', version: 1,
-      state: JSON.parse(JSON.stringify(state)),
+      state: JSON.parse(JSON.stringify(opts.state || state)),
       dates: days.map(d => d.iso)
     };
     const jsonText = JSON.stringify(payload);
@@ -3626,8 +3739,9 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     return u * size * (bold ? 1.02 : 1);
   }
 
-  function buildPdfBytes(){
-    const cal = currentCalendar();
+  function buildPdfBytes(options){
+    const opts = options || {};
+    const cal = opts.cal || currentCalendar();
     const days = cal.days;
     const emps = state.employees;
     const pageW = (days.length > 40 || emps.length > 10) ? 1190.55 : 841.89;
@@ -3678,7 +3792,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     // Título
     rectFill(tableX, top, tableW, bandH, dark);
-    const title = exportSheetTitle(cal).replace('GRILLA DE TURNOS DPSAT · ', '');
+    const title = (opts.title || exportSheetTitle(cal)).replace('GRILLA DE TURNOS DPSAT · ', '');
     const tSize = title.length > 27 ? (days.length > 40 ? 16 : 18) : (days.length > 40 ? 19 : 23);
     text(title, tableX, top + bandH / 2 + tSize * 0.34, tSize, true, white, 'center', tableW);
 
@@ -3846,8 +3960,156 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   }
 
+  /* ---------- informe de grilla por período ---------- */
+  function gridMonthHasData(key){
+    return state.employees.some(emp => Object.keys(emp.days || {}).some(date => {
+      if (!date.startsWith(key)) return false;
+      const rec = emp.days[date];
+      return !!(rec && (rec.t || rec.c));
+    }));
+  }
+
+  function visibleGridMonthKey(){
+    if (state.periodMode === 'range' && state.range) return state.range.to.slice(0, 7);
+    return state.year + '-' + pad(state.month);
+  }
+
+  function currentGridReportSelection(){
+    const key = gridReportMonth.value;
+    if (!/^\d{4}-\d{2}$/.test(key || '')) return null;
+    const [y, m] = key.split('-').map(Number);
+    if (!(m >= 1 && m <= 12)) return null;
+    const cal = buildCalendarMonth(y, m);
+    return { key, y, m, cal, title: exportSheetTitle(cal, { year: y, month: m }) };
+  }
+
+  function renderGridReport(){
+    const sel = currentGridReportSelection();
+    if (!sel){
+      gridReportError.textContent = 'Elegí un mes para exportar.';
+      gridReportPreview.innerHTML = '<span>Sin un mes seleccionado.</span>';
+      gridReportXlsx.disabled = true;
+      gridReportPdf.disabled = true;
+      gridReportViewGrid.disabled = true;
+      return;
+    }
+    gridReportError.textContent = '';
+    gridReportXlsx.disabled = false;
+    gridReportPdf.disabled = false;
+    gridReportViewGrid.disabled = false;
+    const hasData = gridMonthHasData(sel.key);
+    const dayCount = sel.cal.days.filter(d => d.inMonth).length;
+    const colCount = sel.cal.days.length;
+    gridReportPreview.innerHTML =
+      '<b>' + esc(sel.title) + '</b>' +
+      '<span>' + dayCount + ' días del mes · ' + colCount + ' columnas de calendario · ' + state.employees.length + ' empleados</span>' +
+      '<span>' + (hasData ? 'Este mes tiene turnos cargados.' : 'Este mes no tiene turnos cargados; la grilla se exporta vacía.') + '</span>';
+  }
+
+  function openGridReport(){
+    if (!popover.hidden) closePopover();
+    if (!cfgModal.hidden) closeConfig();
+    if (!exportModal.hidden) closeExport();
+    if (!shortcutsModal.hidden) closeShortcuts();
+    if (!reportModal.hidden) closeReport();
+    if (!copyModal.hidden) closeCopy();
+    if (!authModal.hidden) fbCloseAuth();
+
+    const visible = visibleGridMonthKey();
+    const dataMonths = new Set();
+    state.employees.forEach(emp => Object.keys(emp.days || {}).forEach(date => {
+      const rec = emp.days[date];
+      if (rec && (rec.t || rec.c)) dataMonths.add(date.slice(0, 7));
+    }));
+    const keys = new Set(Array.from(dataMonths).filter(k => k <= visible));
+    if (/^\d{4}-\d{2}$/.test(visible)) keys.add(visible);
+    if (!keys.size) keys.add(visible);
+    const sorted = Array.from(keys)
+      .filter(k => /^\d{4}-\d{2}$/.test(k) && k >= RANGE_LIMITS.min.slice(0, 7) && k <= RANGE_LIMITS.max.slice(0, 7))
+      .sort().reverse();
+    const options = (sorted.length ? sorted : [visible]).map(k => {
+      const [y, m] = k.split('-').map(Number);
+      const flags = [];
+      if (k === visible) flags.push('mes visible');
+      flags.push(dataMonths.has(k) ? 'con datos' : 'sin datos');
+      return '<option value="' + esc(k) + '">' + esc(monthNameYear(y, m) + ' · ' + flags.join(' · ')) + '</option>';
+    });
+    gridReportMonth.innerHTML = options.join('');
+    const preferred = sorted.includes(visible) ? visible : (sorted[0] || visible);
+    gridReportMonth.value = preferred;
+    gridReportModal.hidden = false;
+    document.body.classList.add('modal-open');
+    renderGridReport();
+  }
+
+  function closeGridReport(){
+    gridReportModal.hidden = true;
+    syncModalOpen();
+  }
+
+  async function exportGridReportXlsx(){
+    const sel = currentGridReportSelection();
+    if (!sel) return;
+    try {
+      const exportState = Object.assign({}, state, { periodMode: 'month', range: null, year: sel.y, month: sel.m });
+      const buf = await buildExcelBuffer({ cal: sel.cal, title: sel.title, state: exportState });
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlob(blob, 'grilla-turnos-' + sel.key + '.xlsx');
+      toast('Grilla exportada');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el Excel. Probá de nuevo.');
+    }
+  }
+
+  function exportGridReportPdf(){
+    const sel = currentGridReportSelection();
+    if (!sel) return;
+    try {
+      const bytes = buildPdfBytes({ cal: sel.cal, title: sel.title });
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'grilla-turnos-' + sel.key + '.pdf');
+      toast('Grilla exportada');
+    } catch(err){
+      console.error(err);
+      alert('No se pudo generar el PDF. Probá de nuevo.');
+    }
+  }
+
+  function openGridReportInGrid(){
+    const sel = currentGridReportSelection();
+    if (!sel) return;
+    if (YEARS.includes(sel.y)){
+      state.periodMode = 'month';
+      state.range = null;
+      state.year = sel.y;
+      state.month = sel.m;
+    } else {
+      const r = reportMonthRange(sel.key);
+      state.periodMode = 'range';
+      state.range = r;
+      state.year = sel.y;
+      state.month = sel.m;
+    }
+    saveNow();
+    render();
+    closeGridReport();
+    toast('Mostrando la grilla del período');
+  }
+
+  /* ---------- vistas del modal exportar ---------- */
+  function setExportView(view){
+    exportView = (view === 'grid' || view === 'hours') ? view : 'root';
+    exportRootView.hidden = exportView !== 'root';
+    exportGridView.hidden = exportView !== 'grid';
+    exportHoursView.hidden = exportView !== 'hours';
+    exportBackBtn.hidden = exportView === 'root';
+    exportTitle.textContent = exportView === 'grid' ? 'Exportar grilla' : (exportView === 'hours' ? 'Exportar horas de empleados' : 'Exportar');
+    const body = exportModal.querySelector('.modal-body');
+    if (body) body.scrollTop = 0;
+  }
+
   function syncModalOpen(){
-    const any = [cfgModal, exportModal, shortcutsModal, authModal, reportModal, copyModal].some(m => m && !m.hidden);
+    const any = [cfgModal, exportModal, shortcutsModal, authModal, reportModal, copyModal, gridReportModal].some(m => m && !m.hidden);
     document.body.classList.toggle('modal-open', any);
   }
 
@@ -3856,7 +4118,9 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
     if (!authModal.hidden) return;
+    setExportView('root');
     exportModal.hidden = false;
     document.body.classList.add('modal-open');
   }
@@ -3891,6 +4155,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
     if (!cfgModal.hidden) closeConfig();
+    if (!gridReportModal.hidden) closeGridReport();
     if (!authModal.hidden) return;
     renderShortcutCodeGrid();
     shortcutsModal.hidden = false;
@@ -3956,6 +4221,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
     if (selectionMode) exitSelection();
     window.print();
   });
@@ -3964,6 +4230,9 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportBtn').addEventListener('click', openExport);
   $('#exportClose').addEventListener('click', closeExport);
   $('#exportCancel').addEventListener('click', closeExport);
+  exportBackBtn.addEventListener('click', () => { setExportView('root'); });
+  $('#exportCategoryGrid').addEventListener('click', () => { setExportView('grid'); });
+  $('#exportCategoryHours').addEventListener('click', () => { setExportView('hours'); });
   exportModal.addEventListener('pointerdown', (e) => { if (e.target === exportModal) closeExport(); });
   $('#exportJson').addEventListener('click', () => { closeExport(); exportJson(); });
   $('#exportXlsx').addEventListener('click', () => { closeExport(); exportExcel(); });
@@ -3971,6 +4240,16 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   $('#exportHours').addEventListener('click', () => { closeExport(); exportHours(); });
   $('#exportHoursPdf').addEventListener('click', () => { closeExport(); exportHoursPdf(); });
   $('#exportReport').addEventListener('click', () => { closeExport(); openReport(); });
+  $('#exportGridReport').addEventListener('click', () => { closeExport(); openGridReport(); });
+
+  /* informe de grilla por período */
+  $('#gridReportClose').addEventListener('click', closeGridReport);
+  $('#gridReportCancel').addEventListener('click', closeGridReport);
+  gridReportModal.addEventListener('pointerdown', (e) => { if (e.target === gridReportModal) closeGridReport(); });
+  gridReportMonth.addEventListener('change', renderGridReport);
+  gridReportViewGrid.addEventListener('click', openGridReportInGrid);
+  gridReportXlsx.addEventListener('click', exportGridReportXlsx);
+  gridReportPdf.addEventListener('click', exportGridReportPdf);
 
   /* informe de horas */
   reportModeSeg.querySelectorAll('button').forEach(btn => {
@@ -4077,13 +4356,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (!shortcutsModal.hidden){ closeShortcuts(); return; }
       if (!reportModal.hidden){ closeReport(); return; }
       if (!copyModal.hidden){ closeCopy(); return; }
+      if (!gridReportModal.hidden){ closeGridReport(); return; }
       if (!popover.hidden){ closePopover(); return; }
       if (selectionMode){ exitSelection(); return; }
       if (activeCode !== null){ activeCode = null; updateBrushUI(); updateSelectionUI(); }
       return;
     }
     if (!canEdit) return;
-    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden || !reportModal.hidden || !copyModal.hidden) return;
+    if (!cfgModal.hidden || !exportModal.hidden || !shortcutsModal.hidden || !authModal.hidden || !reportModal.hidden || !copyModal.hidden || !gridReportModal.hidden) return;
     if (isTypingTarget(e.target)) return;
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
@@ -4290,6 +4570,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (!shortcutsModal.hidden) closeShortcuts();
     if (!reportModal.hidden) closeReport();
     if (!copyModal.hidden) closeCopy();
+    if (!gridReportModal.hidden) closeGridReport();
     fbRenderAuthView(view);
     authModal.hidden = false;
     document.body.classList.add('modal-open');
@@ -4747,7 +5028,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (hide) el.setAttribute('hidden', '');
       else el.removeAttribute('hidden');
     };
-    ['#authModal', '#cfgModal', '#exportModal', '#shortcutsModal', '#toast', '#popover'].forEach(sel => hideInClone(sel, true));
+    ['#authModal', '#cfgModal', '#exportModal', '#shortcutsModal', '#gridReportModal', '#toast', '#popover'].forEach(sel => hideInClone(sel, true));
     ['#authConfigSection', '#authLoginSection', '#authSessionSection'].forEach(sel => hideInClone(sel, true));
     hideInClone('#authClose', false);
     hideInClone('#authConfigDownload', true);
