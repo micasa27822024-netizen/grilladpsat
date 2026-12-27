@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grilla de turnos DPSAT · Argentina</title>
+<script>
+(function(){
+  var pref = 'auto';
+  try { pref = localStorage.getItem('grilla-turnos-argentina-theme') || 'auto'; } catch(e){}
+  var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark) document.documentElement.setAttribute('data-theme','dark');
+})();
+</script>
 <style>
   :root{
     --bg:#f2efe8;
@@ -17,6 +25,16 @@
     --hl-deep:#ede53a;
     --hl-pale:#faf7d2;
     --chip:#fbfaf7;
+    --net-bg:#f6faf2;
+    --net-border:#cdd8c5;
+    --net-text:#4c6b3b;
+    --net-dot:#7fa35c;
+    --net-ring:rgba(127,163,92,.14);
+    --net-off-bg:#fcf4f1;
+    --net-off-border:#e3c9c0;
+    --net-off-text:#8a4333;
+    --net-off-dot:#b36a56;
+    --net-off-ring:rgba(179,106,86,.14);
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
@@ -602,6 +620,33 @@
   .sync-pill.busy::before{background:#d7a53e}
   .sync-pill.error{color:#8a4333}
   .sync-pill.error::before{background:#b36a56}
+  .net-pill{
+    display:inline-flex; align-items:center; gap:6px; height:29px; padding:0 9px;
+    border:1px solid var(--net-border); border-radius:999px; background:var(--net-bg); color:var(--net-text);
+    font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; line-height:1; white-space:nowrap;
+    transition:border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .net-pill .net-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--net-dot); box-shadow:0 0 0 3px var(--net-ring);
+    flex:0 0 auto; transition:background .15s ease, box-shadow .15s ease;
+  }
+  .net-pill.offline{border-color:var(--net-off-border); background:var(--net-off-bg); color:var(--net-off-text)}
+  .net-pill.offline .net-dot{background:var(--net-off-dot); box-shadow:0 0 0 3px var(--net-off-ring)}
+  .theme-picker{
+    position:relative; display:inline-flex; align-items:center; gap:5px; height:32px; padding:0 6px 0 10px;
+    border:1px solid #d5cec1; border-radius:9px; background:#fff; color:var(--ink);
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .theme-picker:hover{border-color:var(--ink); background:#fffdf6}
+  .theme-picker .theme-icon{display:inline-block; width:12px; font-size:12px; line-height:1; text-align:center; color:#7a7365; flex:0 0 auto}
+  .theme-picker select{
+    appearance:none; -webkit-appearance:none; border:0; outline:0; background:transparent; color:inherit;
+    font:inherit; font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    padding:7px 14px 7px 0; cursor:pointer; min-width:0;
+  }
+  .theme-picker::after{content:"▾"; position:absolute; right:8px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:8px; color:var(--muted)}
+  .theme-picker select:focus-visible{outline:2px solid rgba(242,236,79,.85); outline-offset:3px; border-radius:4px}
+  html[data-theme="dark"] .theme-picker .theme-icon{color:#e3ca63}
   .auth-modal{max-width:460px}
   .auth-lead{margin:0 0 12px; font-size:11.5px; line-height:1.55; color:var(--ink-2)}
   .auth-form{display:grid; gap:10px}
@@ -677,6 +722,215 @@
     .cfg-codes td[data-preview="night"]::before{content:"Nocturnas"}
   }
 
+  /* ---------- modo oscuro ---------- */
+  @media screen{
+    html[data-theme="dark"]{
+      color-scheme:dark; background:#15171a;
+      --bg:#15171a;
+      --paper:#202329;
+      --ink:#f0ede5;
+      --ink-2:#cbc5b9;
+      --muted:#a09b90;
+      --line:#6f7784;
+      --line-soft:#3d434d;
+      --hl:#e0ce55;
+      --hl-deep:#d0bd42;
+      --hl-pale:#3e3920;
+      --chip:#252930;
+      --ink-bg:#343a44;
+      --on-hl:#181713;
+      --on-ink:#f7f4ed;
+      --net-bg:rgba(125,166,95,.14);
+      --net-border:#405a3b;
+      --net-text:#b8d8a4;
+      --net-dot:#8fc572;
+      --net-ring:rgba(143,197,114,.16);
+      --net-off-bg:rgba(180,105,86,.16);
+      --net-off-border:#714237;
+      --net-off-text:#f0b5a4;
+      --net-off-dot:#e58e78;
+      --net-off-ring:rgba(229,142,120,.18);
+    }
+    html[data-theme="dark"] body{
+      background:radial-gradient(circle at 50% -10%,#1f232a 0,#15171a 58%);
+    }
+    html[data-theme="dark"] .appbar{background:rgba(21,23,26,.92); border-bottom-color:#343941}
+    html[data-theme="dark"] .brand-mark{background:var(--hl); color:var(--on-hl); box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+    html[data-theme="dark"] .nav{background:#1c1f24; border-color:#3b4049; box-shadow:none}
+    html[data-theme="dark"] .nav-btn:hover{background:#2b3038}
+    html[data-theme="dark"] .nav-btn.today{border-left-color:#3b4049}
+    html[data-theme="dark"] .btn{background:#24282f; border-color:#454b55}
+    html[data-theme="dark"] .btn:hover{border-color:#aeb4bd; background:#2d323b}
+    html[data-theme="dark"] .theme-picker{background:#24282f; border-color:#454b55}
+    html[data-theme="dark"] .theme-picker:hover{border-color:#aeb4bd; background:#2d323b}
+    html[data-theme="dark"] .btn.ghost-danger{color:#e7a591; border-color:#5c4039}
+    html[data-theme="dark"] .btn.ghost-danger:hover{border-color:#b67665; background:#3a2925}
+    html[data-theme="dark"] .net-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    html[data-theme="dark"] .toolbar{background:rgba(25,28,33,.93); border-bottom-color:#343941}
+    html[data-theme="dark"] .brush,
+    html[data-theme="dark"] .sel-toggle,
+    html[data-theme="dark"] .mini-btn{background:#24282f; border-color:#454b55}
+    html[data-theme="dark"] .brush:hover,
+    html[data-theme="dark"] .sel-toggle:hover,
+    html[data-theme="dark"] .mini-btn:hover{border-color:#aeb4bd}
+    html[data-theme="dark"] .brush.active,
+    html[data-theme="dark"] .sel-toggle.active{background:var(--hl); color:var(--on-hl); border-color:var(--hl); box-shadow:0 2px 0 rgba(0,0,0,.35)}
+    html[data-theme="dark"] .brush[data-code="F"].active,
+    html[data-theme="dark"] .brush[data-code="0"].active,
+    html[data-theme="dark"] .brush[data-code="VAC"].active{background:var(--hl); color:var(--on-hl); border-color:var(--hl)}
+    html[data-theme="dark"] .brush.eraser{color:#a7a297}
+    html[data-theme="dark"] .brush.eraser.active{background:#482d28; color:#f0b3a2; border-color:#8b5749; box-shadow:none}
+    html[data-theme="dark"] .mini-btn:disabled{background:#1f2227; border-color:#363b44}
+    html[data-theme="dark"] .saved::before{background:#94b77a}
+    html[data-theme="dark"] .sync-pill.ok{color:#a9cf8d}
+    html[data-theme="dark"] .sync-pill.ok::before{background:#8fc572}
+    html[data-theme="dark"] .sync-pill.busy{color:#e3b85c}
+    html[data-theme="dark"] .sync-pill.busy::before{background:#d7a53e}
+    html[data-theme="dark"] .sync-pill.error{color:#e7a08a}
+    html[data-theme="dark"] .sync-pill.error::before{background:#d98b76}
+    html[data-theme="dark"] .selection-bar{background:#24282f; border-color:#454b55; box-shadow:0 18px 45px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3)}
+    html[data-theme="dark"] .sel-code{background:#1b1e23; border-color:#454b55}
+    html[data-theme="dark"] .sel-code:hover{border-color:#aeb4bd; background:#352f1c}
+    html[data-theme="dark"] .sel-code[data-code="M"],
+    html[data-theme="dark"] .sel-code[data-code="N"]{border-color:#505660; background:#2b3038}
+    html[data-theme="dark"] .sel-code[data-code="M"]:hover,
+    html[data-theme="dark"] .sel-code[data-code="N"]:hover{background:#352f1c}
+    html[data-theme="dark"] .sel-code[data-code="F"],
+    html[data-theme="dark"] .sel-code[data-code="0"],
+    html[data-theme="dark"] .sel-code[data-code="VAC"]{background:var(--hl); color:var(--on-hl); border-color:#a89b36}
+    html[data-theme="dark"] .sel-cancel{border-color:#555b65; color:var(--muted)}
+    html[data-theme="dark"] .sel-cancel:hover{color:var(--ink)}
+    html[data-theme="dark"] .paper{background:var(--paper); border-color:#3d424b; box-shadow:0 22px 55px rgba(0,0,0,.42), 0 2px 5px rgba(0,0,0,.25)}
+    html[data-theme="dark"] .month-band{background:linear-gradient(180deg,#3b424e,#2c323b); color:#f8f5ef; border-color:#aeb6c1}
+    html[data-theme="dark"] table.grid{background:var(--paper); border-color:#aeb6c1}
+    html[data-theme="dark"] table.grid th,
+    html[data-theme="dark"] table.grid td{border-color:var(--line)}
+    html[data-theme="dark"] tr.emp-start th,
+    html[data-theme="dark"] tr.emp-start td{border-top:2px solid #aeb6c1}
+    html[data-theme="dark"] tr.emp-end td,
+    html[data-theme="dark"] tr.emp-end th{border-bottom:2px solid #aeb6c1}
+    html[data-theme="dark"] thead .corner,
+    html[data-theme="dark"] th.name{background:var(--paper)}
+    html[data-theme="dark"] table.grid th.name{border-right:2px solid #aeb6c1}
+    html[data-theme="dark"] thead .wd,
+    html[data-theme="dark"] thead .date{background:#262b32}
+    html[data-theme="dark"] thead .wd.out,
+    html[data-theme="dark"] thead .date.out{color:#aaa59a}
+    html[data-theme="dark"] thead .wd.weekend,
+    html[data-theme="dark"] thead .date.weekend,
+    html[data-theme="dark"] thead .wd.nolab,
+    html[data-theme="dark"] thead .date.nolab{background:var(--hl); color:var(--on-hl)}
+    html[data-theme="dark"] thead .wd.feriado,
+    html[data-theme="dark"] thead .date.feriado{background:#4d5665; color:#f7f4ed}
+    html[data-theme="dark"] thead .date.nolab::after{background:var(--on-hl)}
+    html[data-theme="dark"] .name-text:focus{background:#37321f; box-shadow:0 0 0 2px rgba(217,201,79,.7)}
+    html[data-theme="dark"] .name-remove{background:#252930; border-color:#454b55; color:#a9a49a}
+    html[data-theme="dark"] .name-remove:hover{color:#e7a08a; border-color:#8a5648}
+    html[data-theme="dark"] .shift-badge{background:#39331e; border-color:#665c34; color:#eee6c5}
+    html[data-theme="dark"] .shift-badge:hover{border-color:#a99c5a}
+    html[data-theme="dark"] .shift-badge.shift-N{background:var(--ink-bg); color:var(--on-ink); border-color:#59606b}
+    html[data-theme="dark"] td.cell:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.26)}
+    html[data-theme="dark"] td.cell.val-F,
+    html[data-theme="dark"] td.cell.val-0,
+    html[data-theme="dark"] td.cell.val-VAC,
+    html[data-theme="dark"] td.cell.vac-band{background:var(--hl); color:var(--on-hl)}
+    html[data-theme="dark"] .sheet td.cell.selected{background:#254a65; color:var(--ink); box-shadow:inset 0 0 0 2px #8cc7ea}
+    html[data-theme="dark"] .sheet td.cell.selected.val-F,
+    html[data-theme="dark"] .sheet td.cell.selected.val-0,
+    html[data-theme="dark"] .sheet td.cell.selected.val-VAC{background:#2f5d7c; color:var(--on-ink); box-shadow:inset 0 0 0 2px #8cc7ea}
+    html[data-theme="dark"] .add-btn{background:#22262c; border-color:#555b65; color:var(--ink-2)}
+    html[data-theme="dark"] .add-btn:hover{background:#2d323a; border-color:#aeb4bd; color:var(--ink)}
+    html[data-theme="dark"] .tag{background:#242830; border-color:#4a505a; color:var(--ink-2)}
+    html[data-theme="dark"] .tag.feriado{background:#353b45; color:#f6f3eb; border-color:#59606b}
+    html[data-theme="dark"] .tag.nolab{background:var(--hl); color:var(--on-hl); border-color:#a89b36}
+    html[data-theme="dark"] .sep{color:#767c86}
+    html[data-theme="dark"] .sw{border-color:#9da3ad}
+    html[data-theme="dark"] .sw.dark{background:#111316}
+    html[data-theme="dark"] .sw.nolab::after{background:var(--on-hl)}
+    html[data-theme="dark"] .popover{background:#22262d; border-color:#454b55; box-shadow:0 18px 45px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.28)}
+    html[data-theme="dark"] .pop-btn{background:#1b1e23; border-color:#454b55}
+    html[data-theme="dark"] .pop-btn:hover{border-color:#aeb4bd; background:#37311d}
+    html[data-theme="dark"] .pop-btn[data-code="F"],
+    html[data-theme="dark"] .pop-btn[data-code="0"],
+    html[data-theme="dark"] .pop-btn[data-code="VAC"]{background:var(--hl); color:var(--on-hl); border-color:#a89b36}
+    html[data-theme="dark"] .pop-btn[data-code="M"],
+    html[data-theme="dark"] .pop-btn[data-code="N"]{background:#2b3038; border-color:#505660}
+    html[data-theme="dark"] .pop-clear{background:#22262d; border-color:#565c66; color:#aaa59a}
+    html[data-theme="dark"] .pop-clear:hover{border-color:#aeb4bd; color:var(--ink)}
+    html[data-theme="dark"] .toast{background:#f0ede4; color:#202227; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+    html[data-theme="dark"] .hours-panel{border-top-color:#343941}
+    html[data-theme="dark"] .hours-table td{border-bottom-color:#2f343c}
+    html[data-theme="dark"] .hours-table td.zero{color:#777d87}
+    html[data-theme="dark"] .modal-backdrop{background:rgba(3,4,6,.68)}
+    html[data-theme="dark"] .modal{background:#20242a; border-color:#454b55; box-shadow:0 30px 80px rgba(0,0,0,.55)}
+    html[data-theme="dark"] .modal-head{border-bottom-color:#343941}
+    html[data-theme="dark"] .modal-foot{border-top-color:#343941; background:#1b1e23}
+    html[data-theme="dark"] .modal-close:hover{background:#2d323b}
+    html[data-theme="dark"] .seg{background:#171a1e}
+    html[data-theme="dark"] .seg button.active{background:var(--hl); color:var(--on-hl)}
+    html[data-theme="dark"] .cfg-range input[type="date"],
+    html[data-theme="dark"] .cfg-codes input[type="time"],
+    html[data-theme="dark"] .cfg-night input[type="time"],
+    html[data-theme="dark"] .report-fields input[type="date"],
+    html[data-theme="dark"] .report-fields input[type="month"],
+    html[data-theme="dark"] .report-select,
+    html[data-theme="dark"] .auth-field input,
+    html[data-theme="dark"] .auth-field textarea{background:#191c21; border-color:#454b55; color:var(--ink)}
+    html[data-theme="dark"] .cfg-range input[type="date"]:focus,
+    html[data-theme="dark"] .cfg-codes input[type="time"]:focus,
+    html[data-theme="dark"] .cfg-night input[type="time"]:focus,
+    html[data-theme="dark"] .report-fields input[type="date"]:focus,
+    html[data-theme="dark"] .report-fields input[type="month"]:focus,
+    html[data-theme="dark"] .report-select:focus,
+    html[data-theme="dark"] .auth-field input:focus,
+    html[data-theme="dark"] .auth-field textarea:focus{outline:none; border-color:#a89b36; box-shadow:0 0 0 2px rgba(217,201,79,.28)}
+    html[data-theme="dark"] .chip-btn{background:#24282f; border-color:#555b65; color:var(--ink-2)}
+    html[data-theme="dark"] .chip-btn:hover{background:#332f1e; border-color:#aeb4bd; color:var(--ink)}
+    html[data-theme="dark"] .cfg-codes-wrap{background:#1b1e23; border-color:#3b4049; box-shadow:none}
+    html[data-theme="dark"] .cfg-codes th{background:#171a1e; border-bottom-color:#3b4049}
+    html[data-theme="dark"] .cfg-codes td{border-bottom-color:#2e333b}
+    html[data-theme="dark"] .cfg-codes tbody tr:hover{background:#232830}
+    html[data-theme="dark"] .cfg-code{background:rgba(217,201,79,.15); border-color:#6b6334; color:#ecdf9e}
+    html[data-theme="dark"] .cfg-code-input{background:rgba(217,201,79,.14); border-color:#6b6334; color:#efe6b3}
+    html[data-theme="dark"] .cfg-code-input:focus{background:#17191d; border-color:#a89b36; box-shadow:0 0 0 2px rgba(217,201,79,.28)}
+    html[data-theme="dark"] .cfg-code-remove:hover{background:#3a2724}
+    html[data-theme="dark"] .cfg-error,
+    html[data-theme="dark"] .auth-error{color:#e7a08a}
+    html[data-theme="dark"] .btn.primary{background:var(--hl); color:var(--on-hl); border-color:var(--hl)}
+    html[data-theme="dark"] .btn.primary:hover{background:#e6d55b; border-color:#e6d55b}
+    html[data-theme="dark"] .btn:disabled,
+    html[data-theme="dark"] .mini-btn:disabled{background:#20242a; border-color:#3b4049}
+    html[data-theme="dark"] .report-preview,
+    html[data-theme="dark"] .grid-report-preview,
+    html[data-theme="dark"] .exec-kpi,
+    html[data-theme="dark"] .key-row,
+    html[data-theme="dark"] .auth-session{background:#1b1e23; border-color:#3b4049}
+    html[data-theme="dark"] .exec-preview tr.top td{background:#34301f}
+    html[data-theme="dark"] .copy-choice{background:#1e2228; border-color:#3e434d}
+    html[data-theme="dark"] .copy-choice:hover{background:#262b33; border-color:#7d838e}
+    html[data-theme="dark"] .copy-choice:has(input:checked){background:#332f1e; border-color:#b5a74a; box-shadow:0 0 0 1px rgba(217,201,79,.18)}
+    html[data-theme="dark"] .copy-choice input{accent-color:var(--hl)}
+    html[data-theme="dark"] .export-option{background:#1e2228; border-color:#3e434d}
+    html[data-theme="dark"] .export-option:hover{background:#262b33; border-color:#8d929c}
+    html[data-theme="dark"] .export-icon{background:#2a3038; border-color:#444b55; color:var(--ink)}
+    html[data-theme="dark"] .export-option[data-format="xlsx"] .export-icon{background:#1e3b2a; border-color:#335c42; color:#a5d8b5}
+    html[data-theme="dark"] .export-option[data-format="pdf"] .export-icon,
+    html[data-theme="dark"] .export-option[data-format="hourspdf"] .export-icon{background:#442721; border-color:#6e3e34; color:#e9aa98}
+    html[data-theme="dark"] .export-option[data-format="hours"] .export-icon{background:#233045; border-color:#3b4d6a; color:#a9c4e7}
+    html[data-theme="dark"] .export-option[data-format="exec"] .export-icon{background:#263a29; border-color:#3d5a41; color:#add4b3}
+    html[data-theme="dark"] .export-option[data-format="report"] .export-icon{background:#292d47; border-color:#434a70; color:#b6bdea}
+    html[data-theme="dark"] .export-option[data-format="grid"] .export-icon{background:#3b3520; border-color:#665d32; color:#e5d991}
+    html[data-theme="dark"] .export-option[data-format="json"] .export-icon{background:#2a3038; border-color:#444b55; color:var(--ink-2)}
+    html[data-theme="dark"] .modal-back{background:#24282f; border-color:#454b55; color:var(--ink-2)}
+    html[data-theme="dark"] .modal-back:hover{border-color:#aeb4bd; background:#332f1e; color:var(--ink)}
+    html[data-theme="dark"] kbd{background:#252a31; border-color:#4e5560; color:var(--ink)}
+  }
+  @media screen and (max-width:620px){
+    html[data-theme="dark"] .cfg-codes-wrap{background:transparent; border:0; box-shadow:none}
+    html[data-theme="dark"] .cfg-codes tr{border-bottom-color:#343941}
+    html[data-theme="dark"] .cfg-codes tbody tr:hover{background:transparent}
+  }
+
   /* ---------- impresión ---------- */
   @media print{
     @page{size:landscape; margin:8mm}
@@ -732,6 +986,8 @@
     <button class="nav-btn today" id="todayBtn" type="button">Hoy</button>
   </nav>
   <div class="actions">
+    <span class="net-pill" id="netPill" role="status" aria-live="polite" title="Estado de la conexión a internet"><span class="net-dot" aria-hidden="true"></span><span id="netLabel">En línea</span></span>
+    <label class="theme-picker" title="Elegir tema de la interfaz"><span class="theme-icon" id="themeIcon" aria-hidden="true">☀</span><select id="themeSelect" aria-label="Tema de la interfaz"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
     <button class="btn" id="cfgBtn" type="button" title="Período y horas por código">Configurar</button>
     <button class="btn" id="printBtn" type="button">Imprimir</button>
     <button class="btn" id="exportBtn" type="button" aria-haspopup="dialog" title="Exportar como Excel, PDF o JSON">Exportar</button>
@@ -1353,6 +1609,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const authSessionEmail = $('#authSessionEmail');
   const authLogout = $('#authLogout');
   const syncStatus = $('#syncStatus');
+  const netPill = $('#netPill');
+  const netLabel = $('#netLabel');
+  const themeSelect = $('#themeSelect');
+  const themeIcon = $('#themeIcon');
+  const THEME_KEY = 'grilla-turnos-argentina-theme';
+  const systemThemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let themePreference = 'auto';
 
   function codeKeys(){
     const keys = {
@@ -5190,9 +5453,11 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   /* ---------- Firebase: login y sincronización ---------- */
   const FB_CONFIG_KEY = 'grilla-firebase-config-v1';
   const FB_SESSION_KEY = 'grilla-firebase-session-v1';
+  const FB_PENDING_KEY = 'grilla-firebase-pending-v1';
   const FB_POLL_MS = 15000;
   let fbSynced = false;
   let fbErrorNotified = '';
+  let fbOfflinePending = false;
 
   function fbStorageGet(key){
     try {
@@ -5213,6 +5478,22 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function fbStorageRemove(key){
     try { localStorage.removeItem(key); } catch(e){}
     try { sessionStorage.removeItem(key); } catch(e){}
+  }
+  function fbPendingGet(){
+    try {
+      const raw = fbStorageGet(FB_PENDING_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (p && p.email && p.payload) return p;
+    } catch(e){}
+    return null;
+  }
+  function fbPendingStore(){
+    if (!fbConfig || !fbSession || !fbSession.email) return false;
+    return fbStorageSet(FB_PENDING_KEY, JSON.stringify({ email: fbSession.email, payload: fbPayloadJson(), at: Date.now() }));
+  }
+  function fbPendingClear(){
+    fbStorageRemove(FB_PENDING_KEY);
   }
 
   function fbErr(code, message){
@@ -5510,7 +5791,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
         fbHandleSyncError(err);
         if (fbConfig && fbSession && err.code !== 'SESSION_EXPIRED' && err.code !== 'UNAUTH'){
           clearTimeout(fbRemoteTimer);
-          fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, 6000);
+          fbRemoteTimer = setTimeout(() => { fbRemoteTimer = null; if (fbRemoteDirty) fbPushRemote(); }, 6000);
         }
         return;
       }
@@ -5523,9 +5804,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       while (attempt < 2){
         try {
           const version = fbRemoteVersion + 1;
+          const sentPayload = fbPayloadJson();
           const body = {
             fields: {
-              payload: { stringValue: fbPayloadJson() },
+              payload: { stringValue: sentPayload },
               actualizado: { timestampValue: new Date().toISOString() },
               actualizadoPor: { stringValue: fbSession.email || '' },
               version: { integerValue: String(version) }
@@ -5544,10 +5826,23 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
             throw fbHttpError(r.status, txt);
           }
           fbRemoteVersion = version;
-          fbRemoteDirty = false;
-          fbSynced = true;
-          fbErrorNotified = '';
-          fbSetSync('ok', 'Sincronizado');
+          const pendingNow = fbPendingGet();
+          const newerPending = !!(pendingNow && fbSession && pendingNow.email === fbSession.email &&
+            pendingNow.payload && pendingNow.payload !== sentPayload);
+          if (newerPending){
+            fbRemoteDirty = true;
+            fbSetSync('busy', 'Guardando…');
+          } else {
+            fbRemoteDirty = false;
+            fbPendingClear();
+            fbSynced = true;
+            fbErrorNotified = '';
+            if (fbOfflinePending){
+              fbOfflinePending = false;
+              toast('Conexión restablecida · cambios sincronizados');
+            }
+            fbSetSync('ok', 'Sincronizado');
+          }
           break;
         } catch(err){
           if (attempt === 0 && (err.code === 'UNAUTH' || err.code === 'SESSION_EXPIRED')){ attempt++; continue; }
@@ -5560,18 +5855,27 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
         return;
       }
       fbRemoteDirty = true;
-      if (err.code === 'NETWORK') fbSetSync('error', 'Sin conexión');
-      else fbSetSync('error', 'Error al guardar');
-      if (err.message && fbErrorNotified !== err.message){
-        fbErrorNotified = err.message;
-        toast(err.message);
+      fbPendingStore();
+      if (err.code === 'NETWORK'){
+        fbOfflinePending = true;
+        fbSetSync('error', 'Sin conexión · pendiente');
+        if (fbErrorNotified !== 'offline'){
+          fbErrorNotified = 'offline';
+          toast('Sin conexión. Los cambios se sincronizarán al volver la red.');
+        }
+      } else {
+        fbSetSync('error', 'Error al guardar');
+        if (err.message && fbErrorNotified !== err.message){
+          fbErrorNotified = err.message;
+          toast(err.message);
+        }
       }
       clearTimeout(fbRemoteTimer);
-      fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, err.code === 'NETWORK' ? 6000 : 15000);
+      fbRemoteTimer = setTimeout(() => { fbRemoteTimer = null; if (fbRemoteDirty) fbPushRemote(); }, err.code === 'NETWORK' ? 4000 : 15000);
     } finally {
       fbRemoteSaving = false;
       if (fbRemoteDirty && fbConfig && fbSession && !fbRemoteTimer){
-        fbRemoteTimer = setTimeout(() => { if (fbRemoteDirty) fbPushRemote(); }, 1200);
+        fbRemoteTimer = setTimeout(() => { fbRemoteTimer = null; if (fbRemoteDirty) fbPushRemote(); }, fbOfflinePending ? 4000 : 1200);
       }
     }
   }
@@ -5579,9 +5883,15 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   function scheduleRemoteSave(){
     if (!fbConfig || !fbSession) return;
     fbRemoteDirty = true;
-    fbSetSync('busy', 'Guardando…');
+    fbPendingStore();
     clearTimeout(fbRemoteTimer);
     fbRemoteTimer = null;
+    if (navigator.onLine === false){
+      fbOfflinePending = true;
+      fbSetSync('error', 'Sin conexión · pendiente');
+      return;
+    }
+    fbSetSync('busy', 'Guardando…');
     fbRemoteTimer = setTimeout(() => {
       fbRemoteTimer = null;
       if (fbRemoteDirty) fbPushRemote();
@@ -5592,6 +5902,21 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     if (fbSynced) return;
     fbSetSync('busy', 'Conectando…');
     const doc = await fbGetDoc();
+    const pending = fbPendingGet();
+    if (pending && pending.email !== (fbSession && fbSession.email)){
+      fbPendingClear();
+    } else if (pending){
+      let parsedPending = null;
+      try { parsedPending = normalize(JSON.parse(pending.payload)); } catch(e){}
+      if (parsedPending){
+        fbOfflinePending = true;
+        fbApplyRemoteState(parsedPending, doc.exists ? (doc.version || 0) : 0);
+        fbRemoteDirty = true;
+        fbSetSync('busy', 'Guardando cambios pendientes…');
+        return;
+      }
+      fbPendingClear();
+    }
     if (doc.exists && doc.payload){
       let parsed = null;
       try { parsed = normalize(JSON.parse(doc.payload)); } catch(e){}
@@ -5605,7 +5930,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     fbRemoteVersion = doc.exists ? (doc.version || 0) : 0;
     fbSynced = true;
     fbRemoteDirty = true;
-    await fbPushRemote();
+    fbPendingStore();
+    fbSetSync('busy', 'Guardando…');
   }
 
   function fbStartPolling(){
@@ -5618,9 +5944,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     try {
       if (!fbSynced){
         await fbEnsureInitialSync();
+        if (fbRemoteDirty) await fbPushRemote();
         return;
       }
-      if (fbRemoteDirty) return;
+      if (fbRemoteDirty || fbPendingGet()){
+        fbRemoteDirty = true;
+        if (navigator.onLine !== false) fbPushRemote();
+        return;
+      }
       const doc = await fbGetDoc();
       if (doc.exists && doc.version > fbRemoteVersion){
         let parsed = null;
@@ -5760,7 +6091,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
     try {
       await fbEnsureInitialSync();
-      fbSetSync('ok', 'Sincronizado');
+      if (fbRemoteDirty && fbSession) await fbPushRemote();
+      else fbSetSync('ok', 'Sincronizado');
     } catch(err){
       fbHandleSyncError(err);
     }
@@ -5782,6 +6114,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       fbPollTimer = null;
       fbPublicPollTimer = null;
       fbStorageRemove(FB_SESSION_KEY);
+      fbPendingClear();
       fbConfig = cfg;
       fbConfigSource = 'local';
       fbSession = null;
@@ -5809,6 +6142,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const startMark = '/* FIREBASE_CONFIG_START */';
     const endMark = '/* FIREBASE_CONFIG_END */';
     const clone = document.documentElement.cloneNode(true);
+    clone.removeAttribute('data-theme');
     const hideInClone = (sel, hide) => {
       const el = clone.querySelector(sel);
       if (!el) return;
@@ -5899,7 +6233,87 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
   });
 
+  function fbHandleOffline(){
+    if (!fbConfig || !fbSession) return;
+    if (fbRemoteDirty || fbPendingGet()) fbSetSync('error', 'Sin conexión · pendiente');
+    else if (fbSynced) fbSetSync('error', 'Sin conexión');
+  }
+
+  function updateNetworkIndicator(){
+    const online = navigator.onLine !== false;
+    netPill.classList.toggle('offline', !online);
+    netPill.classList.toggle('online', online);
+    netLabel.textContent = online ? 'En línea' : 'Sin conexión';
+    netPill.title = online ? 'Conexión a internet activa' : 'Sin conexión a internet';
+  }
+
+  function getSystemTheme(){
+    return systemThemeQuery && systemThemeQuery.matches ? 'dark' : 'light';
+  }
+
+  function readThemePreference(){
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === 'light' || saved === 'dark' ? saved : 'auto';
+    } catch(e){ return 'auto'; }
+  }
+
+  function applyThemePreference(preference, persist){
+    themePreference = preference === 'light' || preference === 'dark' ? preference : 'auto';
+    const resolved = themePreference === 'auto' ? getSystemTheme() : themePreference;
+    if (resolved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    themeSelect.value = themePreference;
+    themeIcon.textContent = resolved === 'dark' ? '☾' : '☀';
+    if (persist){
+      try { localStorage.setItem(THEME_KEY, themePreference); } catch(e){}
+    }
+  }
+
+  themeSelect.addEventListener('change', () => applyThemePreference(themeSelect.value, true));
+  window.addEventListener('storage', (e) => {
+    if (e.key === THEME_KEY) applyThemePreference(e.newValue || 'auto', false);
+  });
+  if (systemThemeQuery){
+    const onSystemThemeChange = () => {
+      if (themePreference === 'auto') applyThemePreference('auto', false);
+    };
+    if (systemThemeQuery.addEventListener) systemThemeQuery.addEventListener('change', onSystemThemeChange);
+    else if (systemThemeQuery.addListener) systemThemeQuery.addListener(onSystemThemeChange);
+  }
+
+  async function fbHandleOnline(){
+    if (!fbConfig || !fbSession || navigator.onLine === false) return;
+    if (!fbSynced){
+      fbStartSession();
+      return;
+    }
+    const pending = fbPendingGet();
+    if (fbRemoteDirty || pending){
+      fbRemoteDirty = true;
+      clearTimeout(fbRemoteTimer);
+      fbRemoteTimer = null;
+      fbSetSync('busy', 'Sincronizando…');
+      fbPushRemote();
+      return;
+    }
+    try {
+      await fbPollOnce();
+    } catch(e){}
+    if (fbSynced && fbSession && !fbRemoteDirty && !document.hidden) fbSetSync('ok', 'Sincronizado');
+  }
+
+  window.addEventListener('online', () => { updateNetworkIndicator(); fbHandleOnline(); });
+  window.addEventListener('offline', () => { updateNetworkIndicator(); fbHandleOffline(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    updateNetworkIndicator();
+    if (fbConfig && fbSession && navigator.onLine !== false) fbHandleOnline();
+  });
+
   /* ---------- inicio ---------- */
+  applyThemePreference(readThemePreference(), false);
+  updateNetworkIndicator();
   buildSelectionCodes();
   render();
   fbInit();
