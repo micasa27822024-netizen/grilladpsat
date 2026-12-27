@@ -280,6 +280,16 @@
   }
   .shift-badge:hover{border-color:var(--ink)}
   .shift-badge.shift-N{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .emp-tag{
+    position:absolute; left:5px; bottom:4px; height:14px; padding:0 4px;
+    border:1px solid #cfc8ba; border-radius:4px; background:#fff; color:var(--ink-2);
+    font-size:7.4px; font-weight:800; letter-spacing:.06em; line-height:1; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .emp-tag:hover{border-color:var(--ink); color:var(--ink)}
+  .emp-tag.tag-DP{background:#1f3b62; border-color:#1f3b62; color:#fff}
+  .emp-tag.tag-SEG{background:#7a3d17; border-color:#7a3d17; color:#fff}
+  .emp-tag.empty{border-style:dashed; color:var(--muted); font-weight:700}
 
   td.cell{
     position:relative; font-size:12px; font-weight:600; letter-spacing:.02em;
@@ -608,6 +618,7 @@
   .grid-report-preview span{font-size:10.5px; color:var(--muted); line-height:1.45}
   .emp-pick-toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
   .report-emp-pick{margin-top:10px}
+  .emp-filter-sep{width:1px; height:18px; background:#d5cec1; display:inline-block}
   .emp-pick-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
   .emp-chip{appearance:none; display:inline-flex; align-items:center; gap:6px; border:1px solid #d5cec1; background:#fff; color:var(--ink-2); border-radius:999px; padding:6px 11px 6px 8px; font-size:11px; font-weight:700; letter-spacing:.01em; cursor:pointer; max-width:100%}
   .emp-chip::before{content:'✓'; display:inline-flex; align-items:center; justify-content:center; width:13px; height:13px; border-radius:4px; border:1.5px solid #b6afa1; background:#fff; color:transparent; font-size:9px; font-weight:900; line-height:1; flex:none}
@@ -615,6 +626,9 @@
   .emp-chip.active{background:var(--ink); border-color:var(--ink); color:#fff}
   .emp-chip.active::before{background:var(--hl); border-color:var(--hl); color:#2b2a28}
   .emp-chip span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:190px}
+  .emp-chip .emp-chip-tag{font-style:normal; display:inline-flex; align-items:center; padding:1px 4px; border-radius:3px; font-size:8px; font-weight:800; letter-spacing:.04em; line-height:1.2; background:#1f3b62; color:#fff}
+  .emp-chip .emp-chip-tag.tag-SEG{background:#7a3d17}
+  .emp-chip.active .emp-chip-tag{background:#fff; color:#2b2a28}
   .chip-btn.on{border-style:solid; border-color:var(--ink); color:var(--ink); background:#fffbe5}
   .export-name{font-size:12px; font-weight:700; letter-spacing:.02em; align-self:end}
   .export-desc{font-size:10.5px; line-height:1.4; color:var(--muted); align-self:start; margin-top:2px}
@@ -652,6 +666,8 @@
   body.locked .add-row,
   body.locked .name-remove,
   body.locked .shift-badge{display:none !important}
+  body.locked .emp-tag.empty{display:none !important}
+  body.locked .emp-tag{cursor:default}
   body.locked td.cell,
   body.locked th.date[data-date]{cursor:default}
   body.locked .name-text{pointer-events:none}
@@ -993,7 +1009,7 @@
   @media print{
     @page{size:landscape; margin:8mm}
     html,body{background:#fff !important}
-    .appbar,.toolbar,.selection-bar,.toast,.popover,.add-row,.name-remove,.shift-badge,.modal-backdrop,.mobile-hint,#hoursPanel{display:none !important}
+    .appbar,.toolbar,.selection-bar,.toast,.popover,.add-row,.name-remove,.shift-badge,.emp-tag.empty,.modal-backdrop,.mobile-hint,#hoursPanel{display:none !important}
     .sheet td.cell.selected{background:transparent !important; box-shadow:none !important}
     .sheet td.cell.selected.val-F,
     .sheet td.cell.selected.val-0,
@@ -1321,6 +1337,9 @@
           <div class="emp-pick-toolbar">
             <button type="button" class="chip-btn" id="reportEmpAll">Todos</button>
             <button type="button" class="chip-btn" id="reportEmpNone">Ninguno</button>
+            <span class="emp-filter-sep" aria-hidden="true"></span>
+            <button type="button" class="chip-btn emp-tagfilter" id="reportEmpDp" title="Seleccionar solo empleados con sigla DP">DP</button>
+            <button type="button" class="chip-btn emp-tagfilter" id="reportEmpSeg" title="Seleccionar solo empleados con sigla SEG">SEG</button>
             <span class="cfg-hint" id="reportEmpHint"></span>
           </div>
           <div class="emp-pick-list" id="reportEmpList" role="group" aria-label="Empleados a incluir"></div>
@@ -1366,10 +1385,13 @@
       </section>
       <section class="cfg-section">
         <h3>Empleados a incluir</h3>
-        <p class="cfg-help">Elegí todos los empleados o solo algunos: la selección se aplica al Excel y al PDF. «Ver grilla» muestra la grilla completa en pantalla.</p>
+        <p class="cfg-help">Elegí todos los empleados o solo algunos: la selección se aplica al Excel y al PDF. Si tus empleados tienen sigla <b>DP</b> o <b>SEG</b>, usá esos botones para seleccionarlos de una. «Ver grilla» muestra la grilla completa en pantalla.</p>
         <div class="emp-pick-toolbar">
           <button type="button" class="chip-btn" id="gridReportEmpAll">Todos</button>
           <button type="button" class="chip-btn" id="gridReportEmpNone">Ninguno</button>
+          <span class="emp-filter-sep" aria-hidden="true"></span>
+          <button type="button" class="chip-btn emp-tagfilter" id="gridReportEmpDp" title="Seleccionar solo empleados con sigla DP">DP</button>
+          <button type="button" class="chip-btn emp-tagfilter" id="gridReportEmpSeg" title="Seleccionar solo empleados con sigla SEG">SEG</button>
           <span class="cfg-hint" id="gridReportEmpHint"></span>
         </div>
         <div class="emp-pick-list" id="gridReportEmpList" role="group" aria-label="Empleados a incluir"></div>
@@ -1689,6 +1711,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const gridReportEmpAll = $('#gridReportEmpAll');
   const gridReportEmpNone = $('#gridReportEmpNone');
   const gridReportEmpHint = $('#gridReportEmpHint');
+  const gridReportEmpDp = $('#gridReportEmpDp');
+  const gridReportEmpSeg = $('#gridReportEmpSeg');
   const execSummaryModal = $('#execSummaryModal');
   const execSummaryLead = $('#execSummaryLead');
   const execSummaryKpis = $('#execSummaryKpis');
@@ -1713,6 +1737,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const reportEmpAll = $('#reportEmpAll');
   const reportEmpNone = $('#reportEmpNone');
   const reportEmpHint = $('#reportEmpHint');
+  const reportEmpDp = $('#reportEmpDp');
+  const reportEmpSeg = $('#reportEmpSeg');
   const reportPreview = $('#reportPreview');
   const reportViewGrid = $('#reportViewGrid');
   const reportExportXlsx = $('#reportExportXlsx');
@@ -1845,8 +1871,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       periodMode: 'month', range: null, rangeName: null, rangeId: null, periods: [],
       codeTimes: defaultTimes(),
       nightStart: DEFAULT_NIGHT.start, nightEnd: DEFAULT_NIGHT.end,
-      employees: DEFAULT_NAMES.map((name, i) => ({ id: uid(), name, shift: DEFAULT_SHIFTS[i] || 'M', days: {} }))
+      employees: DEFAULT_NAMES.map((name, i) => ({ id: uid(), name, shift: DEFAULT_SHIFTS[i] || 'M', tag: '', days: {} }))
     };
+  }
+
+  function cleanEmpTag(v){
+    const t = String(v == null ? '' : v).trim().toUpperCase();
+    return (t === 'DP' || t === 'SEG') ? t : '';
   }
 
   function normalize(obj){
@@ -1903,6 +1934,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
         id: (typeof e.id === 'string' && e.id) ? e.id : uid(),
         name: String(e.name ?? '').trim() || 'Sin nombre',
         shift: (e.shift === 'M' || e.shift === 'N') ? e.shift : (DEFAULT_SHIFTS[i] || (i < 4 ? 'M' : 'N')),
+        tag: cleanEmpTag(e.tag),
         days: {}
       };
       if (e.days && typeof e.days === 'object'){
@@ -2246,8 +2278,13 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     let body = '';
     state.employees.forEach((emp) => {
       body += `<tr class="emp emp-start turno" data-emp="${emp.id}">`;
+      const empTag = cleanEmpTag(emp.tag);
+      const tagHtml = (empTag || canEdit)
+        ? `<button type="button" class="emp-tag${empTag ? ' tag-' + empTag : ' empty'}" data-emp="${emp.id}" title="${empTag ? 'Sigla ' + empTag + ' · clic para cambiar' : 'Asignar sigla DP o SEG'}" aria-label="${empTag ? 'Sigla ' + empTag + ' de ' + esc(emp.name) + '. Cambiar' : 'Asignar sigla a ' + esc(emp.name)}">${empTag || 'DP/SEG'}</button>`
+        : '';
       body += `<th class="name" rowspan="2" scope="row">` +
               `<span class="name-text" contenteditable="${canEdit ? 'true' : 'false'}" spellcheck="false" data-emp="${emp.id}">${nameHTML(emp)}</span>` +
+              tagHtml +
               (canEdit
                 ? `<button type="button" class="shift-badge shift-${emp.shift}" data-emp="${emp.id}" title="Turno base: ${emp.shift === 'M' ? 'día' : 'noche'}. Clic para cambiar." aria-label="Cambiar turno base de ${esc(emp.name)}">${emp.shift === 'M' ? 'DÍA' : 'NOCHE'}</button>` +
                   `<button type="button" class="name-remove" data-emp="${emp.id}" title="Quitar persona" aria-label="Quitar persona">×</button>`
@@ -2841,6 +2878,20 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       }
       return;
     }
+    const tg = e.target.closest('.emp-tag');
+    if (tg){
+      e.preventDefault(); e.stopPropagation();
+      const emp = state.employees.find(x => x.id === tg.dataset.emp);
+      if (emp){
+        pushUndo();
+        const order = ['', 'DP', 'SEG'];
+        const cur = cleanEmpTag(emp.tag);
+        emp.tag = order[(order.indexOf(cur) + 1) % order.length];
+        saveNow(); render();
+        toast(emp.name + ': ' + (emp.tag ? 'sigla ' + emp.tag : 'sin sigla'));
+      }
+      return;
+    }
     const sb = e.target.closest('.shift-badge');
     if (sb){
       e.preventDefault(); e.stopPropagation();
@@ -2855,7 +2906,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
     if (e.target.closest('#addPersonBtn')){
       pushUndo();
-      const emp = { id: uid(), name: 'Nueva persona', shift: 'M', days: {} };
+      const emp = { id: uid(), name: 'Nueva persona', shift: 'M', tag: '', days: {} };
       state.employees.push(emp);
       saveNow(); render();
       requestAnimationFrame(() => {
@@ -4627,11 +4678,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       reportEmpHint.textContent = '';
       reportEmpAll.classList.remove('on');
       reportEmpNone.classList.remove('on');
+      updateEmpTagFilter(reportEmpDp, all, reportEmpIds, 'DP');
+      updateEmpTagFilter(reportEmpSeg, all, reportEmpIds, 'SEG');
       return;
     }
     reportEmpList.innerHTML = all.map(emp => {
       const on = reportEmpIds.has(emp.id);
-      return '<button type="button" class="emp-chip' + (on ? ' active' : '') + '" data-id="' + esc(emp.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(emp.name) + '"><span>' + esc(emp.name) + '</span></button>';
+      const tag = cleanEmpTag(emp.tag);
+      return '<button type="button" class="emp-chip' + (on ? ' active' : '') + '" data-id="' + esc(emp.id) + '" data-tag="' + esc(tag) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(emp.name + (tag ? ' · ' + tag : '')) + '"><span>' + esc(emp.name) + '</span>' + empChipTagHTML({ tag: tag }) + '</button>';
     }).join('');
     const n = all.filter(e => reportEmpIds.has(e.id)).length;
     reportEmpHint.textContent = n === all.length
@@ -4639,6 +4693,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       : (n === 0 ? 'No hay empleados seleccionados.' : 'Se exportan ' + n + ' de ' + all.length + ' empleados.');
     reportEmpAll.classList.toggle('on', n === all.length);
     reportEmpNone.classList.toggle('on', n === 0);
+    updateEmpTagFilter(reportEmpDp, all, reportEmpIds, 'DP');
+    updateEmpTagFilter(reportEmpSeg, all, reportEmpIds, 'SEG');
   }
 
   function renderReport(){
@@ -5382,7 +5438,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
           raw.upper.forEach(v => { if (cleanExcelCode(v) === 'M') m++; else if (cleanExcelCode(v) === 'N') n++; });
           shift = n > m ? 'N' : 'M';
         }
-        const emp = { id: metaEmp && metaEmp.id ? metaEmp.id : uid(), name: raw.name, shift, days: {} };
+        const emp = { id: metaEmp && metaEmp.id ? metaEmp.id : uid(), name: raw.name, shift, tag: metaEmp && metaEmp.tag ? metaEmp.tag : '', days: {} };
         dateCols.forEach((dc, i) => {
           let low = cleanExcelCode(raw.lower[i]);
           let up = cleanExcelCode(raw.upper[i]);
@@ -5690,6 +5746,23 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     return state.year + '-' + pad(state.month);
   }
 
+  function empTagGroup(all, tag){
+    return (all || []).filter(e => e && e.tag === tag);
+  }
+  function updateEmpTagFilter(btn, all, selectedSet, tag){
+    if (!btn) return;
+    const group = empTagGroup(all, tag);
+    btn.disabled = group.length === 0;
+    btn.title = group.length
+      ? ('Seleccionar ' + (group.length === 1 ? 'el empleado' : 'los ' + group.length + ' empleados') + ' con sigla ' + tag)
+      : ('No hay empleados con sigla ' + tag);
+    const on = group.length > 0 && group.length === selectedSet.size && group.every(e => selectedSet.has(e.id));
+    btn.classList.toggle('on', on);
+  }
+  function empChipTagHTML(emp){
+    return emp && emp.tag ? '<i class="emp-chip-tag tag-' + emp.tag + '">' + emp.tag + '</i>' : '';
+  }
+
   function gridReportEmployees(){
     const all = state.employees || [];
     return all.filter(e => gridReportEmpIds && gridReportEmpIds.has(e.id));
@@ -5703,11 +5776,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       gridReportEmpHint.textContent = '';
       gridReportEmpAll.classList.remove('on');
       gridReportEmpNone.classList.remove('on');
+      updateEmpTagFilter(gridReportEmpDp, all, gridReportEmpIds, 'DP');
+      updateEmpTagFilter(gridReportEmpSeg, all, gridReportEmpIds, 'SEG');
       return;
     }
     gridReportEmpList.innerHTML = all.map(emp => {
       const on = gridReportEmpIds.has(emp.id);
-      return '<button type="button" class="emp-chip' + (on ? ' active' : '') + '" data-id="' + esc(emp.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(emp.name) + '"><span>' + esc(emp.name) + '</span></button>';
+      const tag = cleanEmpTag(emp.tag);
+      return '<button type="button" class="emp-chip' + (on ? ' active' : '') + '" data-id="' + esc(emp.id) + '" data-tag="' + esc(tag) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(emp.name + (tag ? ' · ' + tag : '')) + '"><span>' + esc(emp.name) + '</span>' + empChipTagHTML({ tag: tag }) + '</button>';
     }).join('');
     const n = all.filter(e => gridReportEmpIds.has(e.id)).length;
     gridReportEmpHint.textContent = n === all.length
@@ -5715,6 +5791,8 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       : (n === 0 ? 'No hay empleados seleccionados.' : (n === 1 ? 'Se exporta 1 de ' + all.length + ' empleados.' : 'Se exportan ' + n + ' de ' + all.length + ' empleados.'));
     gridReportEmpAll.classList.toggle('on', n === all.length);
     gridReportEmpNone.classList.toggle('on', n === 0);
+    updateEmpTagFilter(gridReportEmpDp, all, gridReportEmpIds, 'DP');
+    updateEmpTagFilter(gridReportEmpSeg, all, gridReportEmpIds, 'SEG');
   }
 
   function currentGridReportSelection(){
@@ -6106,6 +6184,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     gridReportEmpIds = new Set();
     renderGridReport();
   });
+  gridReportEmpDp.addEventListener('click', () => {
+    gridReportEmpIds = new Set(empTagGroup(state.employees || [], 'DP').map(e => e.id));
+    renderGridReport();
+  });
+  gridReportEmpSeg.addEventListener('click', () => {
+    gridReportEmpIds = new Set(empTagGroup(state.employees || [], 'SEG').map(e => e.id));
+    renderGridReport();
+  });
   gridReportMonth.addEventListener('change', renderGridReport);
   gridReportFrom.addEventListener('change', renderGridReport);
   gridReportTo.addEventListener('change', renderGridReport);
@@ -6166,6 +6252,14 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   });
   reportEmpNone.addEventListener('click', () => {
     reportEmpIds = new Set();
+    renderReport();
+  });
+  reportEmpDp.addEventListener('click', () => {
+    reportEmpIds = new Set(empTagGroup(state.employees || [], 'DP').map(e => e.id));
+    renderReport();
+  });
+  reportEmpSeg.addEventListener('click', () => {
+    reportEmpIds = new Set(empTagGroup(state.employees || [], 'SEG').map(e => e.id));
     renderReport();
   });
   $('#reportClose').addEventListener('click', closeReport);
