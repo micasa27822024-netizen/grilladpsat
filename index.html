@@ -3264,6 +3264,23 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     function pctText(mins, total){
       return total ? fmtPercent(mins, total) : '0 %';
     }
+    function fitSize(str, maxW, startSize, minSize, bold){
+      let size = startSize;
+      while (size > minSize && pdfTextWidth(String(str == null ? '' : str), size, bold) > maxW) size -= 0.25;
+      return Math.max(minSize, Math.round(size * 100) / 100);
+    }
+    function wrapWords(str, maxW, size, bold){
+      const words = String(str == null ? '' : str).trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = '';
+      words.forEach(word => {
+        const test = cur ? cur + ' ' + word : word;
+        if (!cur || pdfTextWidth(test, size, bold) <= maxW) cur = test;
+        else { lines.push(cur); cur = word; }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [''];
+    }
 
     function createPage(){
       const out = [];
@@ -3316,7 +3333,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     }
 
     function drawKpiRow(c){
-      const top = 132, h = 66, gap = 8;
+      const top = 132, h = 76, gap = 8;
       const w = (contentW - gap * 3) / 4;
       const topName = data.top ? data.top.name : 'Sin horas';
       const cards = [
@@ -3324,7 +3341,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
           sub: fmtHours(t.day) + ' diurnas · ' + fmtHours(t.night) + ' nocturnas' },
         { label: 'PROMEDIO POR EMPLEADO', value: fmtHours(data.average), size: 17.5,
           sub: 'sobre ' + data.count + ' ' + (data.count === 1 ? 'persona' : 'personas') },
-        { label: 'MAYOR CARGA', value: topName, size: data.top ? 13.2 : 14.5,
+        { label: 'MAYOR CARGA', value: topName, size: data.top ? 13.2 : 14.5, wrap: true,
           sub: data.top ? fmtHours(data.top.total) + ' · ' + pctText(data.top.total, t.total) : 'sin horas cargadas' },
         { label: 'CON HORAS', value: data.withHours + ' de ' + data.count, size: 17.5,
           sub: data.count ? 'con horas registradas' : 'sin personas en la grilla' }
@@ -3335,10 +3352,32 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
         c.strokeRect(x, top, w, h, 0.6, lineCol);
         c.rect(x, top, w, 3, yellow);
         c.text(card.label, x + 11, top + 18, 6.6, true, muted, 'left', 0);
+        const maxW = w - 22;
         let valSize = card.size;
-        while (valSize > 9.5 && pdfTextWidth(card.value, valSize, true) > w - 22) valSize -= 0.5;
-        c.text(fitText(card.value, w - 22, valSize, true), x + 11, top + 40, valSize, true, dark, 'left', 0);
-        c.text(fitText(card.sub, w - 22, 6.2, false), x + 11, top + 55, 6.2, false, muted, 'left', 0);
+        let lines = [String(card.value)];
+        if (card.wrap){
+          let ok = false;
+          while (valSize > 7){
+            lines = wrapWords(card.value, maxW, valSize, true);
+            if (lines.length <= 3 && lines.every(ln => pdfTextWidth(ln, valSize, true) <= maxW)){ ok = true; break; }
+            valSize -= 0.25;
+          }
+          if (!ok){
+            lines = wrapWords(card.value, maxW, valSize, true).slice(0, 3);
+            lines[lines.length - 1] = fitText(lines[lines.length - 1], maxW, valSize, true);
+          }
+        } else {
+          valSize = fitSize(card.value, maxW, card.size, 7.5, true);
+          lines = [fitText(card.value, maxW, valSize, true)];
+        }
+        if (lines.length === 1){
+          c.text(lines[0], x + 11, top + 42, valSize, true, dark, 'left', 0);
+          c.text(fitText(card.sub, maxW, 6.2, false), x + 11, top + 61, 6.2, false, muted, 'left', 0);
+        } else {
+          const lh = valSize + 2.4;
+          lines.forEach((ln, j) => c.text(ln, x + 11, top + 33 + j * lh, valSize, true, dark, 'left', 0));
+          c.text(fitText(card.sub, maxW, 6.2, false), x + 11, top + 67, 6.2, false, muted, 'left', 0);
+        }
       });
     }
 
@@ -3348,7 +3387,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (right) c.text(right, pageW - margin, y, 7.2, false, muted, 'right', 0);
     }
 
-    const colW = [24, 0, 64, 66, 70, 90];
+    const colW = [24, 0, 58, 62, 62, 84];
     colW[1] = contentW - colW[0] - colW[2] - colW[3] - colW[4] - colW[5];
     const colX = [margin];
     for (let i = 1; i < colW.length; i++) colX.push(colX[i - 1] + colW[i - 1]);
@@ -3378,8 +3417,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       const strong = row.isTotal;
       const numCol = row.isTotal ? dark : (row.total > 0 ? ink : muted);
       c.text(row.rank, colX[0] + 8, base, 8.2, strong, muted, 'left', 0);
-      c.text(fitText(row.name, colW[1] - 16, 9, strong || (row.idx === 0 && row.total > 0)),
-        colX[1] + 8, base, 9, strong || (row.idx === 0 && row.total > 0), row.total > 0 || strong ? dark : muted, 'left', 0);
+      const nameBold = strong || (row.idx === 0 && row.total > 0);
+      const nameSize = row.isTotal ? 9 : fitSize(row.name, colW[1] - 16, 9, 6.5, nameBold);
+      c.text(fitText(row.name, colW[1] - 16, nameSize, nameBold),
+        colX[1] + 8, base, nameSize, nameBold, row.total > 0 || strong ? dark : muted, 'left', 0);
       [row.day, row.night, row.total, row.pct].forEach((v, i) => {
         if (i === 3 && !row.isTotal) return;
         c.text(v, colX[i + 2] + 8, base, i === 2 ? 9 : 8.6, strong || i === 2, numCol,
@@ -3410,7 +3451,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       total: fmtHours(t.total), pct: t.total ? '100 %' : '0 %', ratio: 1, totalMins: t.total, isTotal: true
     });
 
-    const tableTopFirst = 234, tableTopCont = 96, bottomLimit = 776;
+    const tableTopFirst = 244, tableTopCont = 96, bottomLimit = 776;
     const capFirst = Math.max(1, Math.floor((bottomLimit - tableTopFirst - headH) / rowH));
     const capCont = Math.max(1, Math.floor((bottomLimit - tableTopCont - headH) / rowH));
     const groups = [];
@@ -3473,8 +3514,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       ry += 6;
       const max = positives[0].total || 1;
       positives.forEach((r) => {
-        c.text(fitText(r.name, 112, 8, false), margin + 9, ry + 11, 8, false, ink, 'left', 0);
-        const tx = margin + 128, tw = contentW - 128 - 88, ty = ry + 5.5;
+        const chartNameW = 190;
+        const chartNameSize = fitSize(r.name, chartNameW, 8, 6, false);
+        c.text(fitText(r.name, chartNameW, chartNameSize, false), margin + 9, ry + 11, chartNameSize, false, ink, 'left', 0);
+        const tx = margin + 204, tw = contentW - 204 - 88, ty = ry + 5.5;
         c.rect(tx, ty, tw, 6, trackCol);
         c.rect(tx, ty, Math.max(2, tw * Math.max(0, r.total / max)), 6, dark);
         c.text(fmtHours(r.total) + ' · ' + pctText(r.total, t.total), pageW - margin, ry + 11, 7.4, false, muted, 'right', 0);
@@ -4349,12 +4392,26 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
   // PDF vectorial (sin dependencias): solo grilla, A4 horizontal (A3 si el período es muy largo)
   function pdfEscape(s){
+    const winAnsi = {
+      0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+      0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+      0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+      0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+      0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+      0x017E: 0x9E, 0x0178: 0x9F
+    };
     return String(s).split('').map(ch => {
       const c = ch.charCodeAt(0);
       if (c === 40) return '\\(';
       if (c === 41) return '\\)';
       if (c === 92) return '\\\\';
-      if (c < 32 || c > 126) return '\\' + Math.max(0, Math.min(255, c)).toString(8).padStart(3, '0');
+      if (c < 32 || c > 126){
+        let code = c;
+        if (c > 255) code = winAnsi[c] || 63;
+        else if (c < 160) code = (c === 127 ? 63 : c);
+        else if (c >= 128 && c <= 159) code = 63;
+        return '\\' + code.toString(8).padStart(3, '0');
+      }
       return ch;
     }).join('');
   }
