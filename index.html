@@ -5454,6 +5454,12 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
   const FB_CONFIG_KEY = 'grilla-firebase-config-v1';
   const FB_SESSION_KEY = 'grilla-firebase-session-v1';
   const FB_PENDING_KEY = 'grilla-firebase-pending-v1';
+  /* Acceso: solo estos correos pueden editar la grilla DPSAT */
+  const ACCESO_EMAILS = ['admin@dpsat.com', 'lcastro@dpsat.com', 'pelu@dpsat.com'];
+  function fbEmailAutorizado(email){
+    const e = String(email || '').trim().toLowerCase();
+    return ACCESO_EMAILS.indexOf(e) >= 0;
+  }
   const FB_POLL_MS = 15000;
   let fbSynced = false;
   let fbErrorNotified = '';
@@ -6051,6 +6057,10 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       if (/API key not valid|API_KEY_INVALID/i.test(raw)) throw fbErr('CONFIG', fbAuthMessage(raw));
       if (!raw && r.status >= 500) throw fbErr('NETWORK', 'El servicio de Firebase no respondió. Probá de nuevo.');
       throw fbErr('LOGIN', fbAuthMessage(raw));
+    }
+    const loginEmail = String(j.email || email || '').trim().toLowerCase();
+    if (!fbEmailAutorizado(loginEmail)){
+      throw fbErr('NO_AUTORIZADO', 'Esta cuenta no está autorizada para esta grilla.');
     }
     fbSession = {
       idToken: j.idToken,
