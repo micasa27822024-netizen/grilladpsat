@@ -542,7 +542,7 @@
   .exec-summary-modal{max-width:760px}
   .exec-lead{margin:0; font-size:11.5px; line-height:1.55; color:var(--ink-2)}
   .exec-lead b{color:var(--ink)}
-  .exec-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+  .exec-kpis{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   .exec-kpi{border:1px solid #e1dbcf; border-radius:11px; padding:10px 12px; background:#fbfaf7; min-width:0}
   .exec-kpi span{display:block; font-size:8.5px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
   .exec-kpi b{display:block; font-size:17px; line-height:1.15; margin-top:4px; white-space:normal; overflow-wrap:anywhere}
@@ -640,6 +640,7 @@
     .report-employee-row{align-items:stretch}
     .report-select{width:100%}
     .exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .exec-kpi:last-child{grid-column:1 / -1}
     .exec-kpi b{font-size:15px}
     .exec-preview .hours-table th:nth-child(3),
     .exec-preview .hours-table td:nth-child(3),
@@ -3073,8 +3074,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     indexed.sort((a, b) => (b.total - a.total) || (a.idx - b.idx));
     const top = indexed.find(r => r.total > 0) || null;
     const withHours = indexed.filter(r => r.total > 0).length;
-    const average = indexed.length ? summary.totals.total / indexed.length : 0;
-    return { rows: indexed, totals: summary.totals, top, withHours, average, count: indexed.length };
+    return { rows: indexed, totals: summary.totals, top, withHours, count: indexed.length };
   }
 
   function renderExecSummary(){
@@ -3089,7 +3089,6 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
     const topTitle = data.top ? data.top.name : 'Sin horas cargadas';
     execSummaryKpis.innerHTML =
       '<div class="exec-kpi"><span>Total equipo</span><b>' + fmtHours(t.total) + '</b><small>' + fmtHours(t.day) + ' diurnas · ' + fmtHours(t.night) + ' nocturnas</small></div>' +
-      '<div class="exec-kpi"><span>Promedio por empleado</span><b>' + fmtHours(data.average) + '</b><small>sobre ' + data.count + ' ' + (data.count === 1 ? 'persona' : 'personas') + '</small></div>' +
       '<div class="exec-kpi"><span>Mayor carga</span><b title="' + esc(topTitle) + '">' + esc(topName) + '</b><small>' + (data.top ? fmtHours(data.top.total) + ' · ' + fmtPercent(data.top.total, t.total) : 'Sin horas cargadas') + '</small></div>' +
       '<div class="exec-kpi"><span>Con horas</span><b>' + data.withHours + ' de ' + data.count + '</b><small>' + (data.count ? 'personas con horas registradas' : 'sin personas en la grilla') + '</small></div>';
 
@@ -3173,7 +3172,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     ws.mergeCells(3, 1, 3, totalCols);
     const kcell = ws.getCell(3, 1);
-    kcell.value = 'Total equipo: ' + fmtHours(t.total) + ' · Promedio por empleado: ' + fmtHours(data.average) +
+    kcell.value = 'Total equipo: ' + fmtHours(t.total) +
       ' · Con horas: ' + data.withHours + ' de ' + data.count +
       ' · Mayor carga: ' + (data.top ? data.top.name + ' (' + fmtHours(data.top.total) + ')' : 'sin horas cargadas');
     kcell.font = smallFont;
@@ -3338,13 +3337,11 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
 
     function drawKpiRow(c){
       const top = 132, h = 76, gap = 8;
-      const w = (contentW - gap * 3) / 4;
+      const w = (contentW - gap * 2) / 3;
       const topName = data.top ? data.top.name : 'Sin horas';
       const cards = [
         { label: 'TOTAL EQUIPO', value: fmtHours(t.total), size: 17.5,
           sub: fmtHours(t.day) + ' diurnas · ' + fmtHours(t.night) + ' nocturnas' },
-        { label: 'PROMEDIO POR EMPLEADO', value: fmtHours(data.average), size: 17.5,
-          sub: 'sobre ' + data.count + ' ' + (data.count === 1 ? 'persona' : 'personas') },
         { label: 'MAYOR CARGA', value: topName, size: data.top ? 13.2 : 14.5, wrap: true,
           sub: data.top ? fmtHours(data.top.total) + ' · ' + pctText(data.top.total, t.total) : 'sin horas cargadas' },
         { label: 'CON HORAS', value: data.withHours + ' de ' + data.count, size: 17.5,
@@ -3557,7 +3554,7 @@ const HOLIDAYS = [{"date":"2025-01-01","name":"Año Nuevo","short":"Año Nuevo",
       c.text('CRITERIOS DEL INFORME', margin + 14, yTop + 17, 7.8, true, dark, 'left', 0);
       const notes = [
         'El informe incluye únicamente las horas cargadas en el período mostrado.',
-        'El promedio por empleado considera a todas las personas de la grilla, tengan o no horas.',
+        'El detalle por empleado se ordena de mayor a menor según las horas totales del período.',
         'Los porcentajes se calculan sobre el total de horas del equipo en el período.'
       ];
       notes.forEach((b, i) => {
